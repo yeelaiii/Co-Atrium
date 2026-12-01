@@ -43,9 +43,13 @@ An interactive prototype of the screens in the Co-Atrium Figma file, built in th
 - Sign in / register, language, phone verification, privacy policy, company, role, email, notifications, account created, accept a project invite
 
 ### Design language
-- Off-white eggshell base (`#F5F2EC`) with deep navy text
-- Teal accent (`#0d9488`), with red / amber / green for urgency
-- Cormorant Garamond for headings, Space Grotesk for UI
+- Neutral and minimal for now, matching the Figma wireframes: white base, light grey bars (`#ececec`), dark grey ink (`#2b2b2b`) and buttons (`#5e5e5e`)
+- Red / amber / green only for urgency
+- IBM Plex Sans throughout
+- No brand colour yet. In `app.html` the accent lives in one CSS variable (`--teal`, currently grey), so it's a one-line change once the team picks one
+
+### Landing page
+`index.html` follows the T7 interim presentation: problem, why it matters (validation insights), the three functions (Capture, Draft email, Flag deadline), one instruction end to end, design principles, the messy-middle customer, competitors, roadmap and team. Screens shown on it are real screenshots of the prototype (`assets/site/`).
 
 ---
 
