@@ -406,6 +406,87 @@ input,textarea,select{font:inherit;color:inherit;}
 .dgroup{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--faint);margin:14px 0 2px;}
 .viewer{background:#fff;border-radius:14px;border:1px solid var(--border);aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;}
 
+/* ─── story mode ─── */
+.story-start{width:100%;display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:var(--navy);color:#fff;text-align:left;margin-bottom:18px;}
+.story-start .pl{width:34px;height:34px;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;flex-shrink:0;}
+.story-start b{display:block;font-size:14px;}
+.story-start small{font-size:11.5px;color:rgba(255,255,255,.65);}
+.sp-act{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:14px;}
+.sp-act.before{background:rgba(208,87,74,.1);color:var(--red);}
+.sp-act.after{background:rgba(76,159,99,.12);color:var(--green);}
+.sp-act.intro{background:var(--bg-alt);color:var(--muted);}
+.sp-prog{display:flex;gap:3px;margin-bottom:18px;}
+.sp-prog i{flex:1;height:4px;border-radius:2px;background:var(--border);}
+.sp-prog i.on{background:var(--navy);}
+.sp-prog i.b.on{background:var(--red);}
+.sp-prog i.a.on{background:var(--green);}
+.sp-n{font-size:12px;color:var(--faint);font-weight:600;margin-bottom:6px;}
+.sp-title{font-size:26px;font-weight:600;letter-spacing:-.6px;line-height:1.15;margin-bottom:12px;}
+.sp-text{font-size:15px;line-height:1.6;color:rgba(43,43,43,.82);}
+.sp-text b{color:var(--navy);}
+.sp-pain{margin-top:16px;padding:12px 14px;border-radius:12px;font-size:13.5px;line-height:1.5;display:flex;gap:10px;align-items:flex-start;}
+.sp-pain.before{background:rgba(208,87,74,.08);color:#a8433a;}
+.sp-pain.after{background:rgba(76,159,99,.1);color:#357a4a;}
+.sp-nav{display:flex;gap:8px;margin-top:22px;}
+.sp-nav button{height:46px;border-radius:12px;font-weight:600;font-size:14px;padding:0 16px;}
+.sp-nav .nx{flex:1;background:var(--navy);color:#fff;}
+.sp-nav .bk{border:1px solid var(--border);background:var(--bg-card);}
+.sp-foot{margin-top:14px;display:flex;justify-content:space-between;font-size:12px;color:var(--faint);}
+.sp-foot button{color:var(--muted);font-size:12px;text-decoration:underline;}
+.storybar{display:none;}
+@media (max-width:900px){
+  body.story .storybar{display:block;position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:70;background:#fff;border:1px solid var(--border);border-radius:18px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.18);}
+  body.story .guide-fab{display:none;}
+  body.story .overlay-card{bottom:auto;top:330px;}
+  .storybar .sp-act{margin-bottom:6px;height:22px;font-size:10px;}
+  .storybar .sp-title{font-size:16px;margin-bottom:4px;letter-spacing:-.2px;}
+  .storybar .sp-text{font-size:12.5px;line-height:1.45;max-height:96px;overflow:auto;}
+  .storybar .sp-nav{margin-top:10px;}
+  .storybar .sp-nav button{height:38px;font-size:13px;}
+  .storybar .sp-prog{margin-bottom:8px;}
+}
+/* group chat (the "before") */
+.chat-h{height:62px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--bar);}
+.chat-h .gav{width:38px;height:38px;border-radius:50%;background:#bdbdbd;display:grid;place-items:center;color:#fff;}
+.chat-h .t{font-size:15px;font-weight:600;line-height:1.2;}
+.chat-h .s{font-size:11.5px;color:var(--muted);}
+.chat{flex:1;min-height:0;overflow-y:auto;background:#e9e9e7;padding:10px 10px 16px;display:flex;flex-direction:column;gap:6px;scrollbar-width:none;}
+.chat::-webkit-scrollbar{display:none;}
+.daychip{align-self:center;font-size:11px;padding:4px 10px;border-radius:8px;background:rgba(255,255,255,.85);color:var(--muted);margin:6px 0;}
+.msg{max-width:78%;background:#fff;border-radius:12px;padding:6px 9px 4px;font-size:13.5px;line-height:1.4;box-shadow:0 1px 1px rgba(0,0,0,.06);position:relative;}
+.msg.me{align-self:flex-end;background:#d6d6d6;}
+.msg .who{font-size:11.5px;font-weight:700;color:#6b6b6b;margin-bottom:1px;}
+.msg .tm{font-size:10px;color:var(--faint);text-align:right;margin-top:1px;}
+.msg .ph{width:220px;height:150px;border-radius:8px;background:#ccc center/cover;margin-top:2px;}
+.msg .vn{display:flex;align-items:center;gap:8px;width:220px;padding:4px 0;}
+.msg .vn .pb{width:30px;height:30px;border-radius:50%;background:#8a8a8a;color:#fff;display:grid;place-items:center;flex-shrink:0;}
+.msg .vn .w{flex:1;height:22px;background:repeating-linear-gradient(90deg,#9a9a9a 0 2px,transparent 2px 4px);-webkit-mask:linear-gradient(transparent 15%,#000 15% 85%,transparent 85%);}
+.msg.hl{outline:3px solid var(--red);outline-offset:2px;}
+.msg .flag{position:absolute;top:-10px;right:-6px;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap;}
+.msg.me .flag{right:auto;left:-6px;}
+.msg.faded{opacity:.45;}
+.chat-in{flex-shrink:0;display:flex;gap:8px;align-items:center;padding:8px 10px 12px;background:var(--bar);}
+.chat-in span{flex:1;height:38px;border-radius:19px;background:#fff;display:flex;align-items:center;padding:0 14px;color:var(--faint);font-size:13px;}
+.chat-in i{width:38px;height:38px;border-radius:50%;background:#8a8a8a;color:#fff;display:grid;place-items:center;}
+.chat-search{display:flex;align-items:center;gap:8px;margin:8px 10px 0;height:38px;border-radius:10px;background:#fff;padding:0 12px;font-size:14px;}
+.noresult{align-self:center;text-align:center;margin:18px 0 8px;padding:14px 16px;border-radius:12px;background:#fff;font-size:13px;color:var(--muted);max-width:86%;}
+.noresult b{display:block;color:var(--navy);font-size:14px;margin-bottom:2px;}
+.overlay-card{position:absolute;left:14px;right:14px;bottom:86px;background:#fff;border-radius:18px;padding:16px;box-shadow:0 14px 40px rgba(0,0,0,.25);border:2px solid var(--red);animation:pop .3s ease-out;}
+@keyframes pop{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+.overlay-card .h{display:flex;gap:8px;align-items:center;color:var(--red);font-weight:700;font-size:15px;margin-bottom:6px;}
+.overlay-card p{font-size:13px;line-height:1.5;color:var(--muted);}
+.cast{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0;}
+.cast div{padding:12px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border);display:flex;gap:10px;align-items:center;}
+.cast b{display:block;font-size:13px;}
+.cast span{font-size:11px;color:var(--muted);}
+.cmp{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px;}
+.cmp th{font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;padding:8px 6px;text-align:left;}
+.cmp th.b{color:var(--red);}.cmp th.a{color:var(--green);}
+.cmp td{padding:10px 6px;border-top:1px solid var(--border);vertical-align:top;line-height:1.4;}
+.cmp td:first-child{font-weight:600;width:24%;}
+.cmp td.b{color:var(--muted);}
+.pain-list .row{cursor:default;}
+.pain-list .x{width:26px;height:26px;border-radius:50%;background:rgba(208,87,74,.12);color:var(--red);display:grid;place-items:center;flex-shrink:0;}
 /* toast */
 #toast{position:absolute;left:50%;top:104px;transform:translate(-50%,-14px);background:var(--navy);color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:500;opacity:0;transition:all .25s;z-index:30;pointer-events:none;max-width:86%;display:flex;gap:8px;align-items:center;}
 #toast.show{opacity:1;transform:translate(-50%,0);}
@@ -439,6 +520,7 @@ input,textarea,select{font:inherit;color:inherit;}
   </div>
 </div>
 <button class="guide-fab" id="guideFab" type="button">☰ Demo guide</button>
+<div class="storybar" id="storybar"></div>
 
 <script>
 /* =========================================================
@@ -949,7 +1031,7 @@ SCREENS.emailCompose = () => {
   const to = [...S.rc].join(', ') || 'Ms Wong Li Ting', cc = [...S.cc].join(', ');
   const atts = [S.emailSel.p1 && 'Site photo 1.jpg', S.emailSel.v && 'Voice note + transcript.pdf', S.emailSel.p2 && t.imgs[1] && 'Site photo 2.jpg', t.id === 't1' && 'VO-008 quotation.pdf'].filter(Boolean);
   const body = t.id === 't1'
-    ? `Dear Ms Wong,\n\nThank you for confirming the additional works for the master bedroom. Here is a summary for your records.\n\nA concealed TV point and 2 twin power sockets on the new partition wall facing the bed, at 1.2m height.\n\nOur electrician will run the wiring on Wed 11 Nov, while the wall is still open. The wall boarding follows on Thu 12 Nov, so there is no hacking needed and no change to the handover date of 18 Dec.\n\nI have attached the site photos and the VO-008 quotation. Please let me know if you have any questions.\n\nRegards,\nMr Lim\nProject Manager, ABC Builders`
+    ? `Dear Ms Wong,\n\nThank you for confirming the additional works for the master bedroom. Here is a summary for your records.\n\nA concealed TV point and 2 twin power sockets on the new partition wall facing the bed, at 1.2m height.\n\nOur electrician will run the wiring on Wed 18 Nov, while the wall is still open. The wall boarding follows on Thu 19 Nov, so there is no hacking needed and no change to the handover date of 18 Dec.\n\nI have attached the site photos and the VO-008 quotation. Please let me know if you have any questions.\n\nRegards,\nMr Lim\nProject Manager, ABC Builders`
     : `Dear all,\n\nPlease find below the record for ${t.loc} — ${t.title} (${t.cls}).\n\n${t.desc}\n\nRegards,\nMr Lim\nProject Manager, ABC Builders`;
   return view(`${topbar({sub:PROJECT.addr})}
     <div class="content" style="padding:14px">
@@ -1008,7 +1090,7 @@ SCREENS.recipients = () => {
 /* ----- Capture: camera → annotate → details → preview ----- */
 SCREENS.camera = () => view(`<div class="cam">
   <div class="top"><button class="cb" data-act="back" aria-label="Close">${ic('close', 22)}</button><span class="small" style="opacity:.7">${esc(PROJECT.short)}</span><span style="width:48px"></span></div>
-  <div class="vf" style="${bg('door')}"><div class="grid-ov"></div><div class="flash" id="flash"></div></div>
+  <div class="vf" style="${bg(S.camImg || 'door')}"><div class="grid-ov"></div><div class="flash" id="flash"></div></div>
   <div class="modes"><span class="on">Photo</span><span>Video</span></div>
   <div class="ctrl"><button class="cb" data-toast="Gallery isn’t wired up in the demo — use the shutter" aria-label="Gallery">${ic('gallery', 22)}</button><button class="shutter" data-act="shoot" aria-label="Take photo"></button><button class="cb" data-act="back" aria-label="Cancel">${ic('close', 22)}</button></div>
 </div>`, 'dark');
@@ -1503,7 +1585,7 @@ function redraw() {
 }
 function mountAnnotate() {
   const cw = $('#cw'), cv = $('#cv'); ANN.ctx = cv.getContext('2d');
-  const img = new Image(); img.src = IMG('door');
+  const img = new Image(); img.src = IMG(S.camImg || 'door');
   img.onload = () => {
     const ar = img.width / img.height, W = cw.clientWidth, H = cw.clientHeight;
     let w = W, h = W / ar; if (h > H) { h = H; w = H * ar; }
@@ -1614,7 +1696,7 @@ const A = {
   closeProject: () => { closeSheet(); toast('Close-out started — final reports will be generated'); },
   sendReminder: () => { closeSheet(); toast('Reminder sent to Ms Wong Li Ting'); },
 
-  newPhoto: () => { closeSheet(); S.capture = {}; ANN.shapes = []; S.tool = 'shapes'; S.shape = 'cloud'; go('camera'); },
+  newPhoto: () => { closeSheet(); S.camImg = null; S.capture = {}; ANN.shapes = []; S.tool = 'shapes'; S.shape = 'cloud'; go('camera'); },
   newProject: () => { closeSheet(); S.newProj = {}; S.uploads = []; go('newProject'); },
   shoot: () => { const f = $('#flash'); f.classList.add('go'); setTimeout(() => go('annotate'), 320); },
   tool: v => { S.tool = v; $$('.tools button').forEach(b => b.classList.toggle('on', b.dataset.arg === v)); $('#shapePop').style.display = v === 'shapes' ? '' : 'none'; },
@@ -1732,6 +1814,162 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
+
+/* =========================================================
+   STORY MODE — one instruction, without vs with Co-Atrium
+   ========================================================= */
+const INITIAL_THREADS = JSON.parse(JSON.stringify(THREADS));
+const INITIAL_QUOTE = JSON.parse(JSON.stringify(S.quote));
+function resetDemoData() {
+  THREADS = JSON.parse(JSON.stringify(INITIAL_THREADS));
+  S.quote = JSON.parse(JSON.stringify(INITIAL_QUOTE));
+  S.clientApproved = false; S.reply = {}; S.capture = {}; ANN.shapes = [];
+}
+
+const chatMsg = (o) => `<div class="msg ${o.me ? 'me' : ''} ${o.hl ? 'hl' : ''} ${o.faded ? 'faded' : ''}">${o.flag ? `<span class="flag">${o.flag}</span>` : ''}${o.who && !o.me ? `<div class="who">${o.who}</div>` : ''}${o.photo ? `<div class="ph" style="${bg(o.photo)}"></div>` : ''}${o.voice ? `<div class="vn"><span class="pb">${ic('play', 14)}</span><span class="w"></span><span style="font-size:11px;color:var(--muted)">${o.voice}</span></div>` : ''}${o.t ? `<div>${o.t}</div>` : ''}<div class="tm">${o.tm}${o.me ? ' ✓✓' : ''}</div></div>`;
+const chatHead = (title, sub, icon = 'user') => `<div class="chat-h"><span class="tb-btn" style="width:28px">${ic('back', 22)}</span><span class="gav">${ic(icon, 20)}</span><div style="flex:1"><div class="t">${title}</div><div class="s">${sub}</div></div>${ic('search', 20)}</div>`;
+const chatInput = `<div class="chat-in"><span>Message</span><i>${ic('mic', 18)}</i></div>`;
+const DAY1 = (step) => [
+  {who:'Siti (Foreman)', t:'Tiles delivery tmr 9am. Need someone at the loading bay', tm:'9:31 am'},
+  {who:'Daniel (Electrician)', t:'Living room wiring done ✅', tm:'9:38 am'},
+  {who:'Ravi (Site supervisor)', photo:'bed', tm:'9:42 am', hl:step === 1, flag:step === 1 ? 'The instruction' : ''},
+  {who:'Ravi (Site supervisor)', voice:'0:21', tm:'9:42 am', hl:step === 1},
+  {who:'Hassan (Plumber)', t:'Plumbing inspection moved to Fri', tm:'9:47 am'},
+  {who:'Siti (Foreman)', t:'Who took the ladder from unit 7?? 😤', tm:'9:51 am'},
+  {me:true, t:'ok go ahead', tm:'10:05 am', hl:step === 2, flag:step === 2 ? 'The “approval”' : ''},
+  {who:'Ravi (Site supervisor)', t:'👍', tm:'10:06 am'},
+  {who:'Daniel (Electrician)', t:'Ok will run the wires tmr before boards close', tm:'10:20 am', hl:step === 2},
+  {who:'Siti (Foreman)', t:'Lunch order anyone?', tm:'11:58 am'},
+];
+SCREENS.storyIntro = () => view(`
+  <div class="content">
+    <div class="sp-act intro" style="margin-bottom:10px">Illustrative story</div>
+    <div class="h-lg" style="margin-bottom:6px">One instruction, two ways</div>
+    <p class="body">A homeowner asks for a concealed TV point and 2 extra power sockets on a new partition wall. The ceiling boards close on Thursday, so it has to be decided now.</p>
+    <div class="cast">
+      <div>${avatar('Lim Wei Jie', 1)}<span><b>Lim</b><span>Project manager</span></span></div>
+      <div>${avatar('Ravi Kumar', 0)}<span><b>Ravi</b><span>Site supervisor</span></span></div>
+      <div>${avatar('Mei Ling', 2)}<span><b>Mei Ling</b><span>Quantity surveyor</span></span></div>
+      <div>${avatar('Ms Wong Li Ting', 3)}<span><b>Ms Wong</b><span>Homeowner (client)</span></span></div>
+    </div>
+    <div class="photo" style="${bg('bed')};aspect-ratio:16/10"></div>
+    <p class="small muted" style="margin-top:10px">512 Tampines North Street 3 · master bedroom · 13 Nov</p>
+  </div>`);
+SCREENS.chatDay1 = (step) => view(`${chatHead('Tampines site team', 'Ravi, Siti, Daniel, Hassan, Lim + 9 others', 'user')}
+  <div class="chat" id="chatScroll"><span class="daychip">13 Nov</span>${DAY1(+step || 0).map(chatMsg).join('')}</div>${chatInput}`);
+SCREENS.chatLater = () => view(`${chatHead('Tampines site team', 'Ravi, Siti, Daniel, Hassan, Lim + 9 others', 'user')}
+  <div class="chat-search">${ic('search', 18)}<span>TV socket</span></div>
+  <div class="chat" id="chatScroll">
+    <span class="daychip">3 weeks later · hundreds of messages since 13 Nov</span>
+    ${[{who:'Kumar (Tiler)', t:'Bathroom tiles done, pls check', tm:'8:12 am'},{who:'Siti (Foreman)', t:'Skip bin full again', tm:'8:40 am'},{who:'Jason (Aircon)', t:'Trunking route ok? sent photo last week', tm:'9:02 am'},{who:'Ravi (Site supervisor)', voice:'0:34', tm:'9:15 am'}].map(m => chatMsg({...m, faded:true})).join('')}
+    <div class="noresult"><b>No results for “TV socket”</b>The decision was a voice note and an “ok go ahead”. Neither can be searched, and neither says what was agreed or for how much.</div>
+  </div>${chatInput}`);
+SCREENS.chatDispute = () => view(`${chatHead('Ms Wong Li Ting', 'Client', 'user')}
+  <div class="chat" id="chatScroll">
+    <span class="daychip">Final account · 4 Dec</span>
+    ${chatMsg({me:true, t:'Hi Ms Wong, attached is the final account. It includes the TV point and 2 sockets in the master bedroom, $6,840.', tm:'2:10 pm'})}
+    ${chatMsg({who:'Ms Wong', t:'Hi Mr Lim, I never agreed to pay extra for that. I only asked if it was possible. Please remove it.', tm:'6:47 pm', hl:true, flag:'Disputed'})}
+  </div>${chatInput}
+  <div class="overlay-card"><div class="h">${ic('warn', 20)} Claim window closed on 27 Nov</div>
+    <p>No written instruction. No client sign-off. No cost agreed before the work. The wiring is already inside the wall.</p></div>`);
+SCREENS.painSummary = () => view(`
+  <div class="content">
+    <div class="sp-act before" style="margin-bottom:10px">Without Co-Atrium</div>
+    <div class="h-lg" style="margin-bottom:14px">The work was done. It can’t be claimed.</div>
+    <div class="card pain-list">${[
+      ['Scattered', 'Buried in a group chat between tile deliveries and lunch orders.'],
+      ['Unattributed', '“ok go ahead”. Approved what, for how much, by whom?'],
+      ['Unlinked', 'Not tied to the drawing, the cost or the contract.'],
+      ['Missed deadline', 'Nobody was watching the 14-day window to confirm the variation.'],
+      ['Done twice', 'Lim now has to rebuild the story from chat for the final account.'],
+    ].map(([t, d]) => `<div class="row"><span class="x">${ic('close', 14, 2.6)}</span><div class="sp"><div class="t">${t}</div><div class="d">${d}</div></div></div>`).join('')}</div>
+    <p class="small muted" style="margin-top:12px">From our interviews: one operator was ~S$200k out of pocket after acting on a verbal instruction before it was recorded.</p>
+  </div>`);
+SCREENS.storyCompare = () => view(`
+  <div class="content">
+    <div class="h-lg" style="margin-bottom:4px">Same instruction. Different ending.</div>
+    <p class="small muted">The wiring goes in either way. Only one version gets paid.</p>
+    <table class="cmp"><thead><tr><th></th><th class="b">Without</th><th class="a">With Co-Atrium</th></tr></thead><tbody>
+      ${[
+        ['Record', 'Voice note in a busy group chat', 'One thread: photo, markup, voice note, transcript'],
+        ['Who / when', '“ok go ahead”', 'Named and time-stamped at every step'],
+        ['Cost', 'Never agreed', 'QS quotation, $6,840'],
+        ['Client', 'Disputes it at final account', 'Approves on her phone before the work'],
+        ['Deadline', 'Window closed unnoticed', 'Reminders on day 7 and 11, escalation'],
+        ['Paperwork', 'Retyped from memory', 'Formal email drafted, approved, logged'],
+      ].map(([k, b, a]) => `<tr><td>${k}</td><td class="b">${b}</td><td>${a}</td></tr>`).join('')}
+    </tbody></table>
+    <p style="margin-top:18px;font-size:16px;font-weight:600;line-height:1.4">Talk like on WhatsApp. Get a proper written record.</p>
+  </div>`);
+
+const STORY = [
+  {act:'intro', title:'One instruction, two ways', text:'Meet Lim, a project manager at a mid-size design-and-build contractor. On site today, the homeowner asks for a <b>concealed TV point and 2 extra sockets</b> on a new wall. The ceiling boards close on Thursday. Let’s play it out twice.', run:() => stage('pm', 'storyIntro')},
+  {act:'before', title:'Ravi sends it to the group chat', text:'Ravi, the site supervisor, snaps a photo and sends a <b>21-second voice note</b> into the site group, between tile deliveries and a missing ladder.', pain:'Scattered: the instruction is one message among dozens.', run:() => stage('pm', 'chatDay1', 1)},
+  {act:'before', title:'“ok go ahead”', text:'Lim is juggling three sites. He replies <b>“ok go ahead”</b>. Daniel runs the wires the next day before the boards close. Nobody asked the client to confirm, and nobody priced it.', pain:'Unattributed: what was approved, by whom, and for how much?', run:() => stage('pm', 'chatDay1', 2)},
+  {act:'before', title:'Three weeks later', text:'At final account, Lim needs proof. He searches the chat for “TV socket”. <b>Nothing.</b> The decision lives in a voice note and a two-word reply, hundreds of messages back.', pain:'Unlinked: not tied to a drawing, a cost or the contract.', run:() => stage('pm', 'chatLater')},
+  {act:'before', title:'The client disputes it', text:'Ms Wong says she only asked whether it was possible. The contract’s <b>14-day window</b> to confirm the variation closed on 27 Nov. The work is inside the wall.', pain:'A missed variation deadline is unclaimable.', run:() => stage('pm', 'chatDispute')},
+  {act:'before', title:'Done, but not paid', text:'This is the pattern we heard in every interview: decide on WhatsApp, then try to re-enter it into the record that counts. One operator told us a moment like this cost them <b>~S$200k</b>.', run:() => stage('pm', 'painSummary')},
+  {act:'after', title:'Same moment. Ravi opens Co-Atrium.', text:'Ravi snaps the same wall and <b>circles where the sockets go</b>. No typing.', run:() => { resetDemoData(); S.camImg = 'bed'; S.tool = 'shapes'; S.shape = 'cloud'; stage('pm', 'annotate', null, [['pmHome', null], ['grid', null]]); }},
+  {act:'after', title:'Voice note → written record', text:'He records the same voice note in whatever language he’s comfortable with. Co-Atrium writes it down, puts it into English and tags it: <b>Master Bedroom · VO</b>.', pain:'Attributed and time-stamped from the first second.', run:() => {
+      let img = 'bed'; try { const cv = $('#cv'); if (cv && ANN.ctx) img = cv.toDataURL('image/jpeg', .9); } catch (e) {}
+      S.capture = {img, loc:'Master Bedroom', drawing:'A-201 Floor Plan RevB', cls:'Variation order (VO)', voice:true, text:'Client wants a concealed TV point and 2 extra power sockets on the new master bedroom wall. Wiring must go in before the ceiling boards close on Thursday. Can you confirm?'};
+      stage('pm', 'preview', null, [['pmHome', null], ['grid', null]]); }},
+  {act:'after', title:'It lands in Lim’s “Needs you”', text:'No scrolling through chat. Lim’s project opens on what needs him, with a <b>countdown on every request</b>. The master bedroom VO has 3 days left.', run:() => stage('pm', 'grid', null, [['pmHome', null]])},
+  {act:'after', title:'One thread, everything in it', text:'Photo, markup, voice note, transcript and history in one place, and <b>searchable</b>. Lim replies: hold the work until the QS has costed it and the client has confirmed.', run:() => stage('pm', 'thread', 't1', [['pmHome', null], ['grid', null]])},
+  {act:'after', title:'The contract clock', text:'Co-Atrium knows the contract gives <b>14 days</b> to confirm this variation. It sends reminders on day 7 and day 11, and escalates before the window closes.', pain:'The deadline nobody has to remember.', run:() => { stage('pm', 'thread', 't1', [['pmHome', null], ['grid', null]]); setTimeout(() => openSheet('vo'), 300); }},
+  {act:'after', title:'Mei Ling costs it', text:'The QS builds the quotation from the firm’s own cost library: <b>$6,840</b>, line by line, and sends it to Lim.', run:() => stage('qs', 'qsSummary', null, [['qsHome', null], ['grid', null], ['qsInfo', 't1']])},
+  {act:'after', title:'Ms Wong approves on her phone', text:'The client opens a link: no app to install. She sees the photo, the description and the cost, and <b>taps Approve</b> before any work starts.', pain:'Digital sign-off, on the record.', run:() => { S.clientApproved = false; stage('client', 'cInfo', null, [['cHome', null], ['cTriage', null]]); setTimeout(() => openSheet('approveConfirm'), 300); }},
+  {act:'after', title:'The paperwork writes itself', text:'Co-Atrium drafts the formal confirmation email from the thread. Lim checks it and sends it. It’s <b>time-stamped and logged</b> to the project. Nothing goes out without a person approving it.', run:() => { S.clientApproved = true; thread('t1').status = 'approved'; S.reply = {id:'t1'}; S.rc = new Set(['Ms Wong Li Ting']); S.cc = new Set(); S.emailSel = {p1:true, v:true, p2:true}; stage('pm', 'emailCompose', null, [['pmHome', null], ['grid', null], ['thread', 't1']]); }},
+  {act:'end', title:'Same instruction. Different ending.', text:'No retyping. A written record within minutes. A deadline nobody has to remember.', run:() => stage('pm', 'storyCompare')},
+];
+S.story = null;
+/* put a role on a given screen with a given back-stack, without the reset that setRole does */
+function stage(role, screen, arg = null, hist = []) {
+  S.role = role; S.triage = []; S.ti = 0; S.tab = 'needs'; S.query = '';
+  S.filters = {status:[], urg:[], cls:[], from:[], loc:[]};
+  S.hist = hist; S.screen = null; go(screen, arg);
+}
+function storyPanelHTML(compact) {
+  const k = S.story, st = STORY[k], n = STORY.length;
+  const actLbl = {intro:'The setup', before:'Without Co-Atrium', after:'With Co-Atrium', end:'The difference'}[st.act];
+  const actCls = st.act === 'end' ? 'intro' : st.act;
+  return `
+    <div class="sp-prog">${STORY.map((s, i) => `<i class="${i <= k ? 'on' : ''} ${s.act === 'before' ? 'b' : s.act === 'after' ? 'a' : ''}"></i>`).join('')}</div>
+    <span class="sp-act ${actCls}">${st.act === 'before' ? ic('close', 12, 3) : st.act === 'after' ? ic('check', 12, 3) : ''}${actLbl}</span>
+    ${compact ? '' : `<div class="sp-n">Step ${k + 1} of ${n}</div>`}
+    <div class="sp-title">${st.title}</div>
+    <div class="sp-text">${st.text}</div>
+    ${st.pain && !compact ? `<div class="sp-pain ${st.act}">${ic(st.act === 'before' ? 'warn' : 'check', 18)}<span>${st.pain}</span></div>` : ''}
+    <div class="sp-nav">${k > 0 ? `<button class="bk" data-story="prev">${ic('back', 18)}</button>` : ''}<button class="nx" data-story="${k < n - 1 ? 'next' : 'exit'}">${k < n - 1 ? (k === 0 ? 'Start the story →' : 'Next →') : 'Explore the demo yourself'}</button></div>
+    ${compact ? '' : `<div class="sp-foot"><span>Use ← → keys to step</span><button data-story="exit">Exit story</button></div>`}`;
+}
+function renderStoryPanel() {
+  if (S.story == null) { buildGuide(); updateGuide(); $('#storybar').innerHTML = ''; document.body.classList.remove('story'); return; }
+  document.body.classList.add('story');
+  $('#guide').innerHTML = `<a class="brand" href="index.html">Co-Atrium</a><div style="height:18px"></div>` + storyPanelHTML(false);
+  $('#storybar').innerHTML = storyPanelHTML(true);
+}
+function storyGo(k) {
+  k = Math.max(0, Math.min(STORY.length - 1, k));
+  closeSheet(); S.story = k;
+  if (k === 0) resetDemoData();
+  STORY[k].run();
+  renderStoryPanel();
+  const cs = $('#chatScroll'); if (cs) cs.scrollTop = cs.scrollHeight;
+}
+function startStory() { document.body.classList.remove('guide-open'); storyGo(0); }
+function exitStory() { S.story = null; resetDemoData(); renderStoryPanel(); setRole('pm'); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-story]'); if (!b) return;
+  const a = b.dataset.story;
+  if (a === 'next') storyGo(S.story + 1); else if (a === 'prev') storyGo(S.story - 1); else if (a === 'exit') exitStory(); else if (a === 'start') startStory();
+});
+document.addEventListener('keydown', e => {
+  if (S.story == null || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
+  if (e.key === 'ArrowRight') storyGo(S.story + 1);
+  if (e.key === 'ArrowLeft') storyGo(S.story - 1);
+});
+
 /* =========================================================
    DEMO GUIDE (left panel)
    ========================================================= */
@@ -1754,6 +1992,7 @@ function buildGuide() {
     <span class="eyebrow"><i></i>Interactive prototype</span>
     <h1>One project, <em>one view.</em></h1>
     <p class="lead">Click through the real flows: capture on site, approve, cost, and get the client’s sign-off. Pick a role to start. All data is demo data.</p>
+    <button class="story-start" data-story="start"><span class="pl">${ic('play', 16)}</span><span><b>Play the story</b><small>Before vs after Co-Atrium · 15 steps</small></span></button>
     <div class="roles">${Object.entries(FLOWS).map(([k, f]) => `<button class="role-btn" data-role="${k}">${f.label}<small>${f.sub}</small></button>`).join('')}</div>
     <div class="flows-h">Jump to</div>
     <ul class="flows" id="flows"></ul>
@@ -1762,6 +2001,7 @@ function buildGuide() {
   $('#restart').onclick = () => location.reload();
 }
 function updateGuide() {
+  if (S.story != null) return;
   $$('#guide .role-btn').forEach(b => b.classList.toggle('on', b.dataset.role === S.role));
   const f = FLOWS[S.role];
   $('#flows').innerHTML = f.items.map(([l, s, a], i) => `<li><button class="${s === S.screen ? 'on' : ''}" data-flow="${i}"><span class="n">${i + 1}</span>${l}</button></li>`).join('');
@@ -1787,8 +2027,9 @@ addEventListener('resize', fit); fit();
 
 /* ---------- boot ---------- */
 buildGuide();
-const startRole = new URLSearchParams(location.search).get('role');
+const params = new URLSearchParams(location.search), startRole = params.get('role');
 setRole(FLOWS[startRole] ? startRole : 'pm');
+if (params.has('story')) startStory();
 </script>
 </body>
 </html>

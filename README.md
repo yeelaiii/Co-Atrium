@@ -12,6 +12,7 @@ Construction coordination software for Singapore SMEs. One project, one view —
 
 - Landing page explains the product
 - Click **Try Demo** → opens the interactive prototype
+- **Story mode** (`app.html?story`, or "Play the story" in the demo guide): a 15-step before vs after of one site instruction. First in a group chat (lost, disputed, unclaimable), then in Co-Atrium. Use ← → to step. Built for presentations and demo day.
 - Desktop: phone frame plus a demo guide to switch roles and jump between flows. Phones: runs full-screen.
 - No signup, no install. All data is hardcoded for now. Add `?role=qs`, `?role=client` or `?role=new` to the URL to start as another role.
 
