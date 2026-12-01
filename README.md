@@ -12,32 +12,40 @@ Construction coordination software for Singapore SMEs. One project, one view —
 
 - Landing page explains the product
 - Click **Try Demo** → opens the interactive prototype
-- Responsive: full desktop layout on laptops, mobile phone frame on smaller screens
-- No signup, no install. All data is hardcoded for now.
+- Desktop: phone frame plus a demo guide to switch roles and jump between flows. Phones: runs full-screen.
+- No signup, no install. All data is hardcoded for now. Add `?role=qs`, `?role=client` or `?role=new` to the URL to start as another role.
 
 ---
 
 ##  What's built (prototype phase)
 
-A fully interactive hi-fi prototype covering:
+An interactive prototype of the screens in the Co-Atrium Figma file, built in the site theme.
 
-### Screens
-- **Dashboard** — Project completion ring, stats, critical alerts, recent activity, drawing status
-- **Tasks** — Grouped by In Progress / Pending / Completed, with priority tags and assignee avatars
-- **Drawings** — Grouped by discipline (Architectural / Structural / MEP) with full-screen viewer
-- **Messages** — Conversation list with full thread view and live send
-- **Settings** — Placeholder
+### Project manager
+- **Home** — incoming projects and drafts
+- **Project threads** — "Needs you" / "All threads" grid with urgency badges (days left), search and filters (status, urgency, VO/RFA/RFI, sender, location)
+- **Card triage** — swipe through requests, then open a thread
+- **Thread** — site photos, voice note with playback and transcription, history
+- **Actions** — reply (type or record), forward, approve, export as email (pick content → To/Cc → editable email), generate document
+- **Capture** — camera → mark up the photo (cloud, rectangle, squiggle, zigzag, arrow, text) → location, drawing, classification, voice note → preview with rough cost estimate → send
+- **VO status** — client approval window, reminders and escalation
+- **Project overview** — description, timeline, documents (contracts, reports, VO/RFI/RFA register), team
+- **All projects** — ongoing and completed (archived) projects, project settings, drawings by discipline
+- **New project setup** — details, upload documents, invite members, roles
 
-### Modals
-- Issue detail sheet (from dashboard alert)
-- Drawing viewer with zoom
-- Message thread
+### Quantity surveyor
+- Requests to cost, request details, build a quotation from library suggestions, quantities and rates (live totals), quotation summary, submit to PM, quotation library with search
+
+### Client (opens from a link, no install)
+- Register (phone verification, email, privacy policy, client agreement, notifications), instructions, decision to approve, details with cost breakdown, approve or reply
+
+### New user
+- Sign in / register, language, phone verification, privacy policy, company, role, email, notifications, account created, accept a project invite
 
 ### Design language
 - Off-white eggshell base (`#F5F2EC`) with deep navy text
-- Teal accent (`#0d9488`)
+- Teal accent (`#0d9488`), with red / amber / green for urgency
 - Cormorant Garamond for headings, Space Grotesk for UI
-- Glassmorphic cards with subtle shadow lift
 
 ---
 
@@ -46,7 +54,8 @@ A fully interactive hi-fi prototype covering:
 ```
 Co-Atrium/
 ├── index.html              # Marketing landing page
-├── app.html                # Hi-fi interactive prototype (self-contained, ~1.6MB)
+├── app.html                # Interactive prototype (single file, no build step)
+├── assets/demo/            # Site photos used by the prototype
 ├── README.md
 ├── .gitignore
 ├── docs/
