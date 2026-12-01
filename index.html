@@ -3,792 +3,414 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Co-Atrium — Casting a new light on communication within the built environment</title>
-<meta name="description" content="Construction coordination software built for Singapore SMEs. One project, one view — no more juggling seven tools to coordinate one site.">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<title>Co-Atrium — Talk like on WhatsApp. Get a proper written record.</title>
+<meta name="description" content="Co-Atrium turns site photos and voice notes into a formal project record, drafts the email for you, and flags contract deadlines before they're missed. Built for Singapore design-and-build main contractors.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
 html{scroll-behavior:smooth;}
-body{
-  background:#F5F2EC;
-  font-family:'Space Grotesk',sans-serif;
-  color:#0d1425;
-  line-height:1.5;
-  -webkit-font-smoothing:antialiased;
-}
 :root{
-  --navy:#0d1425;
-  --teal:#0d9488;
-  --teal-light:#2dd4bf;
-  --bg:#F5F2EC;
-  --bg-alt:#EDE9E0;
-  --bg-card:#FAFAF8;
-  --muted:rgba(13,20,37,0.55);
-  --faint:rgba(13,20,37,0.35);
-  --border:rgba(13,20,37,0.1);
+  /* Neutral greys to match the Figma. No brand colour yet. */
+  --ink:#2b2b2b;
+  --ink-2:#5e5e5e;
+  --muted:rgba(43,43,43,0.62);
+  --faint:rgba(43,43,43,0.42);
+  --bg:#ffffff;
+  --bg-alt:#f4f4f4;
+  --bar:#ececec;
+  --card:#fafafa;
+  --border:#e3e3e3;
+  --red:#d0574a;
+  --amber:#c99a2e;
+  --green:#4c9f63;
 }
+body{background:var(--bg);font-family:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;}
+a{color:inherit;}
+.container{max-width:1120px;margin:0 auto;padding:0 32px;}
 
-.serif{font-family:'Cormorant Garamond',serif;}
-.container{max-width:1200px;margin:0 auto;padding:0 32px;}
-
-/* ─── NAV ─── */
-nav{
-  position:sticky;top:0;z-index:50;
-  background:rgba(245,242,236,0.85);
-  backdrop-filter:blur(20px);
-  border-bottom:1px solid var(--border);
-}
-nav .inner{
-  display:flex;align-items:center;justify-content:space-between;
-  height:64px;
-}
-nav .logo{
-  font-family:'Cormorant Garamond',serif;
-  font-size:22px;font-weight:600;color:var(--navy);
-  letter-spacing:-0.3px;
-}
-nav .nav-links{
-  display:flex;gap:32px;align-items:center;
-}
-nav .nav-links a{
-  color:var(--muted);font-size:14px;font-weight:500;
-  text-decoration:none;transition:color .15s;
-}
-nav .nav-links a:hover{color:var(--navy);}
-.btn{
-  display:inline-block;padding:10px 20px;border-radius:8px;
-  font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;
-  text-decoration:none;transition:transform .15s,opacity .15s;
-  cursor:pointer;border:none;
-}
+/* nav */
+nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+nav .inner{display:flex;align-items:center;justify-content:space-between;height:64px;}
+.logo{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;letter-spacing:-.3px;text-decoration:none;}
+.mark{position:relative;width:26px;height:26px;}
+.mark span{position:absolute;font-weight:700;line-height:1;font-size:26px;}
+.mark .a{left:4px;top:5px;}
+.nav-links{display:flex;gap:28px;align-items:center;}
+.nav-links a{color:var(--muted);font-size:14px;font-weight:500;text-decoration:none;}
+.nav-links a:hover{color:var(--ink);}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:10px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid transparent;transition:transform .12s,background .12s;cursor:pointer;}
 .btn:active{transform:scale(.97);}
-.btn-primary{background:var(--teal);color:#fff;}
-.btn-primary:hover{opacity:.92;}
-.btn-ghost{background:transparent;color:var(--navy);border:1px solid var(--border);}
-.btn-ghost:hover{background:rgba(13,20,37,0.04);}
+.btn-primary{background:var(--ink);color:#fff !important;}
+.btn-primary:hover{background:#000;}
+.btn-ghost{background:#fff;color:var(--ink);border-color:var(--border);}
+.btn-ghost:hover{background:var(--bg-alt);}
 
-/* ─── HERO ─── */
-.hero{
-  padding:96px 0 80px;
-  position:relative;
-  overflow:hidden;
-}
-.hero .container{
-  display:grid;
-  grid-template-columns:1.1fr 1fr;
-  gap:80px;
-  align-items:center;
-}
-.hero-eyebrow{
-  display:inline-flex;align-items:center;gap:8px;
-  padding:6px 14px;border-radius:99px;
-  background:rgba(13,148,136,0.08);
-  border:1px solid rgba(13,148,136,0.2);
-  font-size:11px;font-weight:600;color:var(--teal);
-  text-transform:uppercase;letter-spacing:1px;
-  margin-bottom:24px;
-}
-.hero-eyebrow .dot{
-  width:6px;height:6px;border-radius:50%;background:var(--teal);
-  animation:pulse 2s infinite;
-}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+/* hero */
+.hero{padding:88px 0 72px;}
+.hero .container{display:grid;grid-template-columns:1.15fr 1fr;gap:64px;align-items:center;}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:99px;background:var(--bg-alt);border:1px solid var(--border);font-size:11px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:1px;margin-bottom:22px;}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--ink-2);}
+h1{font-size:56px;font-weight:600;line-height:1.05;letter-spacing:-1.6px;margin-bottom:22px;}
+h1 span{color:var(--faint);}
+.lead{font-size:18px;color:var(--muted);line-height:1.6;max-width:520px;margin-bottom:32px;}
+.cta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+.cta .note{font-size:12.5px;color:var(--faint);}
+.tagline{margin-top:36px;font-size:13px;color:var(--faint);letter-spacing:.2px;}
 
-.hero h1{
-  font-family:'Cormorant Garamond',serif;
-  font-size:64px;font-weight:600;line-height:1.05;
-  letter-spacing:-1px;color:var(--navy);
-  margin-bottom:24px;
-}
-.hero h1 em{
-  color:var(--teal);font-style:italic;
-}
-.hero-sub{
-  font-size:18px;color:var(--muted);line-height:1.55;
-  max-width:480px;margin-bottom:36px;
-}
-.hero-cta{
-  display:flex;gap:12px;align-items:center;
-}
-.hero-cta .btn-primary{
-  padding:14px 24px;font-size:14px;
-  box-shadow:0 6px 24px rgba(13,148,136,0.3);
-}
-.hero-cta .small{
-  font-size:12px;color:var(--faint);
-}
+.phone{width:300px;border-radius:44px;padding:10px;background:#1c1c1c;box-shadow:0 30px 80px rgba(0,0,0,.18),0 10px 30px rgba(0,0,0,.1);margin:0 auto;}
+.phone img{display:block;width:100%;height:auto;border-radius:34px;}
+.hero-visual{position:relative;}
+.hero-visual .chip{position:absolute;background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:12.5px;box-shadow:0 10px 30px rgba(0,0,0,.08);display:flex;gap:10px;align-items:center;}
+.hero-visual .chip b{font-weight:600;}
+.hero-visual .chip small{display:block;color:var(--muted);font-size:11.5px;}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
 
-/* Hero visual — phone frame mockup */
-.hero-visual{
-  position:relative;
-  display:flex;align-items:center;justify-content:center;
-}
-.phone-mock{
-  width:280px;height:560px;border-radius:42px;
-  background:#0d1425;
-  border:1.5px solid rgba(0,0,0,0.15);
-  box-shadow:
-    0 0 0 8px rgba(0,0,0,0.15),
-    0 40px 100px rgba(13,20,37,0.25),
-    0 20px 50px rgba(13,20,37,0.15);
-  position:relative;
-  overflow:hidden;
-}
-.phone-mock-content{
-  position:absolute;inset:8px;border-radius:36px;
-  background:linear-gradient(170deg,#EDE9E0 0%,#F5F2EC 100%);
-  overflow:hidden;
-}
-.phone-mock-header{
-  padding:34px 16px 14px;
-}
-.phone-mock-eyebrow{
-  font-size:8px;font-weight:600;color:var(--faint);
-  text-transform:uppercase;letter-spacing:1.5px;margin-bottom:4px;
-}
-.phone-mock-title{
-  font-family:'Cormorant Garamond',serif;
-  font-size:18px;font-weight:600;color:var(--navy);
-  line-height:1.1;margin-bottom:10px;
-}
-.phone-mock-ring{
-  display:flex;align-items:center;gap:10px;margin-bottom:14px;
-}
-.phone-mock-stats{
-  display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:1;
-}
-.phone-mock-stat{
-  background:rgba(255,255,255,0.8);
-  border:1px solid rgba(0,0,0,0.08);
-  border-radius:6px;padding:5px 8px;
-}
-.phone-mock-stat-v{
-  font-family:'Cormorant Garamond',serif;
-  font-size:16px;font-weight:700;line-height:1;color:var(--navy);
-}
-.phone-mock-stat-l{
-  font-size:7px;color:var(--faint);
-  text-transform:uppercase;letter-spacing:0.4px;margin-top:1px;
-}
-.phone-mock-alert{
-  margin:0 12px 10px;padding:8px 10px;
-  background:rgba(220,38,38,0.06);
-  border:1px solid rgba(220,38,38,0.2);
-  border-left:3px solid #dc2626;
-  border-radius:8px;
-}
-.phone-mock-alert-t{
-  font-size:9px;font-weight:700;color:#dc2626;text-transform:uppercase;letter-spacing:0.5px;
-}
-.phone-mock-alert-s{
-  font-size:9px;color:rgba(220,38,38,0.7);margin-top:2px;
-}
-.phone-mock-card{
-  margin:0 12px 8px;padding:9px 10px;
-  background:rgba(255,255,255,0.85);
-  border:1px solid rgba(0,0,0,0.07);
-  border-radius:8px;
-}
-.phone-mock-row{
-  display:flex;align-items:flex-start;gap:8px;padding:6px 0;
-  border-bottom:1px solid rgba(0,0,0,0.05);
-}
-.phone-mock-row:last-child{border-bottom:none;}
-.phone-mock-tag{
-  font-size:7px;font-weight:700;letter-spacing:0.5px;
-  padding:1px 5px;border-radius:3px;flex-shrink:0;
-}
-.phone-mock-tag.high{background:rgba(220,38,38,0.1);color:#b91c1c;border:1px solid rgba(220,38,38,0.2);}
-.phone-mock-tag.med{background:rgba(217,119,6,0.1);color:#b45309;border:1px solid rgba(217,119,6,0.25);}
-.phone-mock-row-title{font-size:9px;font-weight:500;color:var(--navy);line-height:1.3;}
-.phone-mock-row-sub{font-size:8px;color:var(--faint);margin-top:1px;}
+/* sections */
+section{padding:96px 0;}
+.alt{background:var(--bg-alt);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.kicker{font-size:12px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:1.4px;margin-bottom:14px;}
+h2{font-size:40px;font-weight:600;line-height:1.12;letter-spacing:-1px;margin-bottom:16px;max-width:760px;}
+.sub{font-size:17px;color:var(--muted);line-height:1.6;max-width:640px;}
+.center{text-align:center;}
+.center h2,.center .sub{margin-left:auto;margin-right:auto;}
 
-/* Decorative shape behind phone */
-.hero-glow{
-  position:absolute;
-  width:500px;height:500px;
-  background:radial-gradient(circle,rgba(13,148,136,0.15) 0%,transparent 70%);
-  border-radius:50%;
-  z-index:-1;
-  top:50%;left:50%;
-  transform:translate(-50%,-50%);
-}
+/* problem */
+.problem-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:64px;align-items:start;}
+.flaws{display:flex;flex-direction:column;gap:12px;}
+.flaw{display:flex;gap:16px;align-items:flex-start;padding:18px 20px;background:#fff;border:1px solid var(--border);border-radius:14px;}
+.flaw .n{font-size:13px;font-weight:700;color:var(--faint);width:22px;flex-shrink:0;padding-top:2px;}
+.flaw h4{font-size:16px;font-weight:600;}
+.flaw p{font-size:14px;color:var(--muted);margin-top:2px;}
+.chats{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px;}
+.chats span{padding:7px 12px;border-radius:8px;background:#fff;border:1px solid var(--border);font-size:13px;color:var(--muted);text-decoration:line-through;text-decoration-color:var(--red);}
+.chats span.us{text-decoration:none;color:#fff;background:var(--ink);border-color:var(--ink);font-weight:600;}
 
-/* ─── PROBLEM SECTION ─── */
-.problem{
-  padding:80px 0;
-  background:var(--bg-alt);
-  border-top:1px solid var(--border);
-  border-bottom:1px solid var(--border);
-}
-.problem-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:80px;
-  align-items:center;
-}
-.problem h2{
-  font-family:'Cormorant Garamond',serif;
-  font-size:44px;font-weight:600;line-height:1.1;
-  letter-spacing:-0.5px;color:var(--navy);
-  margin-bottom:20px;
-}
-.problem p{
-  font-size:16px;color:var(--muted);line-height:1.65;
-}
-.tools-juggle{
-  display:flex;flex-wrap:wrap;gap:10px;
-}
-.tool-chip{
-  padding:8px 14px;border-radius:8px;
-  background:var(--bg-card);
-  border:1px solid var(--border);
-  font-size:13px;font-weight:500;color:var(--muted);
-  position:relative;
-}
-.tool-chip.crossed{
-  text-decoration:line-through;
-  text-decoration-color:#dc2626;
-  text-decoration-thickness:2px;
-}
+/* insights */
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:48px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:26px;}
+.card .big{font-size:34px;font-weight:600;letter-spacing:-1px;line-height:1;margin-bottom:12px;}
+.card h3{font-size:17px;font-weight:600;margin-bottom:8px;line-height:1.35;}
+.card p{font-size:14px;color:var(--muted);line-height:1.6;}
+.quote{margin-top:40px;padding:26px 30px;border-left:3px solid var(--ink);background:var(--card);border-radius:0 14px 14px 0;font-size:19px;line-height:1.5;font-weight:500;max-width:820px;}
+.quote small{display:block;font-size:13px;color:var(--muted);font-weight:400;margin-top:8px;}
 
-/* ─── FEATURES ─── */
-.features{
-  padding:96px 0;
-}
-.section-eyebrow{
-  font-size:11px;font-weight:600;color:var(--teal);
-  text-transform:uppercase;letter-spacing:1.5px;
-  text-align:center;margin-bottom:14px;
-}
-.section-h2{
-  font-family:'Cormorant Garamond',serif;
-  font-size:44px;font-weight:600;line-height:1.1;
-  letter-spacing:-0.5px;color:var(--navy);
-  text-align:center;margin-bottom:14px;
-}
-.section-sub{
-  font-size:17px;color:var(--muted);
-  text-align:center;max-width:580px;
-  margin:0 auto 64px;line-height:1.5;
-}
-.feature-grid{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:24px;
-}
-.feature{
-  padding:32px;border-radius:16px;
-  background:var(--bg-card);
-  border:1px solid var(--border);
-  transition:transform .2s,box-shadow .2s;
-}
-.feature:hover{
-  transform:translateY(-3px);
-  box-shadow:0 12px 32px rgba(13,20,37,0.08);
-}
-.feature-icon{
-  width:48px;height:48px;border-radius:12px;
-  background:rgba(13,148,136,0.1);
-  border:1px solid rgba(13,148,136,0.2);
-  display:flex;align-items:center;justify-content:center;
-  margin-bottom:18px;
-}
-.feature h3{
-  font-family:'Cormorant Garamond',serif;
-  font-size:22px;font-weight:600;color:var(--navy);
-  margin-bottom:10px;letter-spacing:-0.3px;
-}
-.feature p{
-  font-size:14px;color:var(--muted);line-height:1.6;
-}
+/* functions */
+.funcs{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:56px;}
+.func .shot{background:var(--bar);border-radius:22px;padding:22px 22px 0;overflow:hidden;height:420px;margin-bottom:22px;border:1px solid var(--border);}
+.func .shot img{display:block;width:100%;height:auto;border-radius:22px 22px 0 0;box-shadow:0 10px 30px rgba(0,0,0,.12);}
+.func .shot.bottom{display:flex;flex-direction:column;justify-content:flex-end;padding:0 22px 22px;}
+.func .shot.bottom img{border-radius:0 0 22px 22px;}
+.func .num{font-size:13px;font-weight:700;color:var(--faint);margin-bottom:6px;}
+.func h3{font-size:22px;font-weight:600;letter-spacing:-.4px;margin-bottom:8px;}
+.func p{font-size:15px;color:var(--muted);line-height:1.6;}
 
-/* ─── SHOWCASE ─── */
-.showcase{
-  padding:80px 0;
-  background:linear-gradient(180deg,var(--bg-alt) 0%,var(--bg) 100%);
-}
-.showcase-frame{
-  margin-top:48px;
-  background:#0d1425;
-  border-radius:16px;
-  padding:8px;
-  box-shadow:0 40px 100px rgba(13,20,37,0.25);
-  max-width:960px;margin-left:auto;margin-right:auto;
-}
-.showcase-window-bar{
-  display:flex;gap:6px;padding:8px 10px 4px;
-}
-.showcase-window-bar span{
-  width:11px;height:11px;border-radius:50%;
-}
-.showcase-window-bar span:nth-child(1){background:#ff5f57;}
-.showcase-window-bar span:nth-child(2){background:#febc2e;}
-.showcase-window-bar span:nth-child(3){background:#28c840;}
-.showcase-screen{
-  background:var(--bg);
-  border-radius:10px;
-  overflow:hidden;
-  display:grid;
-  grid-template-columns:200px 1fr;
-  min-height:420px;
-}
-.showcase-sidebar{
-  background:#0d1425;
-  padding:20px 16px;
-}
-.showcase-logo{
-  font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;
-  color:#fff;letter-spacing:-0.3px;margin-bottom:6px;
-}
-.showcase-tagline{
-  font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:0.5px;
-  margin-bottom:24px;
-}
-.showcase-nav-item{
-  display:flex;align-items:center;gap:10px;
-  padding:8px 10px;border-radius:6px;margin-bottom:3px;
-  font-size:11px;font-weight:500;color:rgba(255,255,255,0.55);
-}
-.showcase-nav-item.active{
-  background:rgba(45,212,191,0.12);color:var(--teal-light);
-}
-.showcase-main{padding:24px;}
-.showcase-h{
-  font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;
-  color:var(--navy);margin-bottom:4px;letter-spacing:-0.3px;
-}
-.showcase-sub{font-size:10px;color:var(--faint);margin-bottom:20px;}
-.showcase-stats{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px;
-}
-.showcase-stat{
-  padding:12px;border-radius:8px;
-  background:var(--bg-card);border:1px solid var(--border);
-}
-.showcase-stat-v{
-  font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;
-  line-height:1;color:var(--navy);
-}
-.showcase-stat-l{
-  font-size:8px;color:var(--faint);text-transform:uppercase;
-  letter-spacing:0.5px;margin-top:4px;
-}
-.showcase-alert{
-  padding:10px 12px;border-radius:8px;margin-bottom:14px;
-  background:rgba(220,38,38,0.06);
-  border:1px solid rgba(220,38,38,0.2);
-  border-left:3px solid #dc2626;
-}
-.showcase-alert-t{font-size:10px;font-weight:700;color:#dc2626;text-transform:uppercase;letter-spacing:0.5px;}
-.showcase-alert-s{font-size:10px;color:rgba(220,38,38,0.7);margin-top:2px;}
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:48px;position:relative;}
+.step{background:#fff;border:1px solid var(--border);border-radius:16px;padding:22px;position:relative;}
+.step .lbl{font-size:11px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:12px;}
+.step p{font-size:14px;line-height:1.55;}
+.step ul{list-style:none;margin-top:10px;font-size:13px;color:var(--muted);}
+.step li{padding:3px 0 3px 16px;position:relative;}
+.step li::before{content:"→";position:absolute;left:0;color:var(--faint);}
+.step .vn{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:12px;color:var(--muted);}
+.step .vn i{flex:1;height:18px;background:repeating-linear-gradient(90deg,var(--ink-2) 0 2px,transparent 2px 5px);-webkit-mask:linear-gradient(transparent 20%,#000 20% 80%,transparent 80%);opacity:.55;}
+.step:not(:last-child)::after{content:"";position:absolute;right:-12px;top:50%;width:10px;height:10px;border-top:2px solid var(--faint);border-right:2px solid var(--faint);transform:translateY(-50%) rotate(45deg);}
+.illus{font-size:12.5px;color:var(--faint);margin-top:14px;}
+.outcome{margin-top:34px;text-align:center;font-size:20px;font-weight:500;letter-spacing:-.3px;}
 
-/* ─── BUILT FOR ─── */
-.built-for{
-  padding:80px 0;
-  background:var(--bg-alt);
-  border-top:1px solid var(--border);
-}
-.built-for-grid{
-  display:grid;
-  grid-template-columns:1fr 1.4fr;
-  gap:80px;align-items:center;
-}
-.built-for h2{
-  font-family:'Cormorant Garamond',serif;
-  font-size:38px;font-weight:600;line-height:1.15;
-  letter-spacing:-0.5px;color:var(--navy);
-  margin-bottom:20px;
-}
-.built-for-points{
-  display:flex;flex-direction:column;gap:18px;
-}
-.point{
-  display:flex;gap:14px;align-items:flex-start;
-}
-.point-check{
-  width:24px;height:24px;border-radius:50%;flex-shrink:0;
-  background:rgba(13,148,136,0.15);
-  border:1px solid rgba(13,148,136,0.3);
-  display:flex;align-items:center;justify-content:center;
-  margin-top:2px;
-}
-.point-text h4{
-  font-family:'Cormorant Garamond',serif;
-  font-size:18px;font-weight:600;color:var(--navy);
-  margin-bottom:4px;letter-spacing:-0.2px;
-}
-.point-text p{
-  font-size:14px;color:var(--muted);line-height:1.55;
-}
+/* principles */
+.principles{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:44px;}
+.pr{padding:20px;border:1px solid var(--border);border-radius:14px;background:#fff;}
+.pr svg{margin-bottom:14px;}
+.pr h4{font-size:15px;font-weight:600;margin-bottom:6px;}
+.pr p{font-size:13px;color:var(--muted);line-height:1.55;}
 
-/* ─── FINAL CTA ─── */
-.cta-final{
-  padding:96px 32px;
-  text-align:center;
-  background:var(--navy);
-  color:#fff;
-  position:relative;overflow:hidden;
-}
-.cta-final::before{
-  content:'';position:absolute;
-  width:600px;height:600px;
-  background:radial-gradient(circle,rgba(13,148,136,0.2) 0%,transparent 65%);
-  border-radius:50%;
-  top:50%;left:50%;
-  transform:translate(-50%,-50%);
-}
-.cta-final h2{
-  font-family:'Cormorant Garamond',serif;
-  font-size:52px;font-weight:600;line-height:1.05;
-  letter-spacing:-0.8px;color:#fff;
-  margin-bottom:18px;position:relative;
-  max-width:760px;margin-left:auto;margin-right:auto;
-}
-.cta-final h2 em{color:var(--teal-light);font-style:italic;}
-.cta-final p{
-  font-size:17px;color:rgba(255,255,255,0.65);
-  margin-bottom:36px;position:relative;
-  max-width:520px;margin-left:auto;margin-right:auto;
-}
-.cta-final .btn-primary{
-  padding:16px 32px;font-size:15px;position:relative;
-  background:var(--teal-light);color:var(--navy);
-  box-shadow:0 12px 32px rgba(45,212,191,0.3);
-}
+/* icp */
+.icp{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:12px;margin-top:44px;align-items:stretch;}
+.seg{padding:24px;border-radius:16px;border:1px solid var(--border);background:var(--card);color:var(--muted);}
+.seg h4{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px;}
+.seg p{font-size:13.5px;line-height:1.55;}
+.seg.us{background:var(--ink);color:rgba(255,255,255,.75);border-color:var(--ink);}
+.seg.us h4{color:#fff;font-size:20px;}
+.seg .tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;opacity:.7;}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px;}
+.stat{padding:20px 22px;border:1px solid var(--border);border-radius:14px;background:#fff;}
+.stat b{display:block;font-size:26px;font-weight:600;letter-spacing:-.6px;}
+.stat span{font-size:13px;color:var(--muted);}
+.src{font-size:12px;color:var(--faint);margin-top:10px;}
 
-/* ─── FOOTER ─── */
-footer{
-  padding:32px 0;
-  text-align:center;
-  font-size:12px;color:var(--faint);
-  border-top:1px solid var(--border);
-}
+/* competitors */
+table{width:100%;border-collapse:collapse;margin-top:40px;font-size:14px;background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+th,td{text-align:left;padding:16px 20px;border-bottom:1px solid var(--border);vertical-align:top;}
+th{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--faint);font-weight:600;background:var(--card);}
+td:first-child{font-weight:600;white-space:nowrap;}
+td:nth-child(2){color:var(--muted);white-space:nowrap;}
+tr:last-child td{border-bottom:none;}
+.loop{margin-top:22px;font-size:20px;font-weight:600;letter-spacing:-.4px;}
+
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:48px;position:relative;}
+.road::before{content:"";position:absolute;left:10%;right:10%;top:15px;height:2px;background:var(--border);}
+.ph{text-align:center;padding:0 10px;position:relative;}
+.ph .d{width:32px;height:32px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;font-size:13px;font-weight:700;background:#fff;border:2px solid var(--border);color:var(--faint);position:relative;}
+.ph.done .d{background:var(--ink);border-color:var(--ink);color:#fff;}
+.ph.now .d{border-color:var(--ink);color:var(--ink);}
+.ph .t{font-size:14px;font-weight:600;}
+.ph .s{font-size:12px;color:var(--muted);margin-top:2px;}
+
+/* team */
+.team{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:40px;}
+.mem{padding:20px;border:1px solid var(--border);border-radius:14px;background:#fff;}
+.av{width:40px;height:40px;border-radius:50%;background:var(--bar);display:grid;place-items:center;font-weight:700;font-size:15px;margin-bottom:12px;}
+.mem b{display:block;font-size:15px;}
+.mem span{font-size:12.5px;color:var(--muted);line-height:1.45;display:block;margin-top:2px;}
+
+/* final cta */
+.final{background:var(--ink);color:#fff;text-align:center;padding:96px 32px;}
+.final h2{color:#fff;margin:0 auto 14px;}
+.final p{color:rgba(255,255,255,.65);font-size:17px;max-width:540px;margin:0 auto 32px;}
+.final .btn{background:#fff;color:var(--ink) !important;}
+.final .btn:hover{background:#eee;}
+footer{padding:28px 0;text-align:center;font-size:12.5px;color:var(--faint);border-top:1px solid var(--border);}
 footer a{color:var(--muted);text-decoration:none;}
 
-/* ─── RESPONSIVE ─── */
-@media (max-width: 900px){
+@media (max-width:960px){
   .hero{padding:48px 0;}
-  .hero .container{grid-template-columns:1fr;gap:48px;}
-  .hero h1{font-size:42px;}
-  .hero-sub{font-size:16px;}
-  .problem-grid,.built-for-grid{grid-template-columns:1fr;gap:32px;}
-  .problem h2,.section-h2{font-size:32px;}
-  .feature-grid{grid-template-columns:1fr;gap:14px;}
-  .features,.problem,.built-for,.showcase{padding:60px 0;}
+  .hero .container,.problem-grid{grid-template-columns:1fr;gap:44px;}
+  h1{font-size:40px;letter-spacing:-1px;}
+  h2{font-size:30px;}
+  section{padding:64px 0;}
   .container{padding:0 20px;}
-  nav .nav-links a:not(.btn){display:none;}
-  .cta-final h2{font-size:34px;}
-  .showcase-screen{grid-template-columns:1fr;}
-  .showcase-sidebar{padding:14px;}
-  .phone-mock{width:240px;height:480px;}
+  .nav-links a:not(.btn){display:none;}
+  .cards3,.funcs,.flow,.icp,.stats{grid-template-columns:1fr;}
+  .principles,.team{grid-template-columns:1fr 1fr;}
+  .step:not(:last-child)::after{display:none;}
+  .road{grid-template-columns:1fr;gap:18px;text-align:left;}
+  .road::before{display:none;}
+  .ph{display:flex;gap:14px;align-items:center;text-align:left;}
+  .ph .d{margin:0;}
+  .hero-visual .chip{display:none;}
+  table{font-size:13px;}
+  thead{display:none;}
+  tr{display:block;padding:12px 0;border-bottom:1px solid var(--border);}
+  tr:last-child{border-bottom:none;}
+  td{display:block;border:none;padding:3px 16px;}
+  td:first-child,td:nth-child(2){white-space:normal;}
+  .func .shot{height:380px;}
 }
 </style>
 </head>
 <body>
 
-<!-- NAV -->
 <nav>
   <div class="container inner">
-    <div class="logo">Co-Atrium</div>
+    <a class="logo" href="#top" aria-label="Co-Atrium home"><span class="mark" aria-hidden="true"><span>C</span><span class="a">A</span></span>Co-Atrium</a>
     <div class="nav-links">
-      <a href="#features">Features</a>
-      <a href="#built-for">Built for</a>
-      <a href="app.html" class="btn btn-primary">Try Demo</a>
+      <a href="#problem">Problem</a>
+      <a href="#how">How it works</a>
+      <a href="#who">Who it's for</a>
+      <a href="app.html" class="btn btn-primary">Try the demo</a>
     </div>
   </div>
 </nav>
 
 <!-- HERO -->
-<section class="hero">
+<header class="hero" id="top">
   <div class="container">
     <div>
-      <div class="hero-eyebrow"><span class="dot"></span>Now in beta · Singapore</div>
-      <h1 class="serif">
-        Casting a new light on <em>communication</em><br/>
-        within the built environment.
-      </h1>
-      <p class="hero-sub">
-        Co-Atrium is the project coordination platform built for Singapore construction SMEs. One project, one view — no more juggling seven tools to coordinate one site.
-      </p>
-      <div class="hero-cta">
-        <a href="app.html" class="btn btn-primary">View live demo →</a>
-        <a href="#features" class="btn btn-ghost">See features</a>
+      <div class="eyebrow"><i></i>Clickable prototype · Singapore</div>
+      <h1>Talk like on WhatsApp. <span>Get a proper written record.</span></h1>
+      <p class="lead">Co-Atrium turns site photos and voice notes into a formal project record, drafts the email for you, and flags contract deadlines before they’re missed. Built for Singapore design-and-build main contractors.</p>
+      <div class="cta">
+        <a href="app.html" class="btn btn-primary">Try the live demo →</a>
+        <a href="#how" class="btn btn-ghost">How it works</a>
       </div>
+      <p style="margin-top:12px"><span class="note" style="font-size:12.5px;color:var(--faint)">No signup, no install. All data in the demo is sample data.</span></p>
+      <p class="tagline">Casting a new light on communication within the built environment.</p>
     </div>
-
     <div class="hero-visual">
-      <div class="hero-glow"></div>
-      <div class="phone-mock">
-        <div class="phone-mock-content">
-          <div class="phone-mock-header">
-            <div class="phone-mock-eyebrow">Active Project</div>
-            <div class="phone-mock-title">Tampines<br/>Mixed Dev</div>
-            <div class="phone-mock-ring">
-              <svg width="50" height="50" viewBox="0 0 50 50">
-                <circle cx="25" cy="25" r="18" fill="none" stroke="rgba(0,0,0,0.07)" strokeWidth="6"/>
-                <circle cx="25" cy="25" r="18" fill="none" stroke="#0d9488" strokeWidth="6"
-                  stroke-dasharray="76.93 113.1" stroke-linecap="round"
-                  transform="rotate(-90 25 25)"/>
-              </svg>
-              <div class="phone-mock-stats">
-                <div class="phone-mock-stat"><div class="phone-mock-stat-v" style="color:#0d1425;">24</div><div class="phone-mock-stat-l">Tasks</div></div>
-                <div class="phone-mock-stat"><div class="phone-mock-stat-v" style="color:#dc2626;">7</div><div class="phone-mock-stat-l">Issues</div></div>
-                <div class="phone-mock-stat"><div class="phone-mock-stat-v" style="color:#d97706;">3</div><div class="phone-mock-stat-l">RFIs</div></div>
-                <div class="phone-mock-stat"><div class="phone-mock-stat-v" style="color:#0d9488;">11</div><div class="phone-mock-stat-l">Subs</div></div>
-              </div>
-            </div>
-          </div>
-          <div class="phone-mock-alert">
-            <div class="phone-mock-alert-t">⚠ 2 Critical Issues</div>
-            <div class="phone-mock-alert-s">Rebar misalignment + concrete delay</div>
-          </div>
-          <div class="phone-mock-card">
-            <div class="phone-mock-row">
-              <span class="phone-mock-tag high">HIGH</span>
-              <div>
-                <div class="phone-mock-row-title">Rebar misalignment — L4</div>
-                <div class="phone-mock-row-sub">Ahmad · 2h ago</div>
-              </div>
-            </div>
-            <div class="phone-mock-row">
-              <span class="phone-mock-tag high">HIGH</span>
-              <div>
-                <div class="phone-mock-row-title">Concrete pour delayed</div>
-                <div class="phone-mock-row-sub">Site Mgr · 5h ago</div>
-              </div>
-            </div>
-            <div class="phone-mock-row">
-              <span class="phone-mock-tag med">MED</span>
-              <div>
-                <div class="phone-mock-row-title">MEP clash — Shaft B</div>
-                <div class="phone-mock-row-sub">Chan · 1d ago</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <div class="phone"><img src="assets/site/hero-triage.jpg" alt="Co-Atrium triage screen showing a VO request for the master bedroom with 3 days left" width="402" height="874"></div>
+      <div class="chip" style="left:-6px;top:22%"><span class="dot" style="background:var(--red)"></span><span><b>VO request · 3 days left</b><small>Client approval window</small></span></div>
+      <div class="chip" style="right:-4px;bottom:20%"><span class="dot" style="background:var(--green)"></span><span><b>Voice note → English</b><small>Logged to the project thread</small></span></div>
     </div>
   </div>
-</section>
+</header>
 
 <!-- PROBLEM -->
-<section class="problem">
+<section class="alt" id="problem">
   <div class="container problem-grid">
     <div>
-      <h2 class="serif">PMs juggle <em style="font-style:italic;color:#0d9488;">seven tools</em> to coordinate one site.</h2>
-      <p>WhatsApp groups for chat. Google Drive for drawings. Excel for snags. Email for RFIs. A site diary on paper. A separate app for photos. A clipboard for everything else.</p>
-      <p style="margin-top:14px;">Information falls through the cracks. Critical issues sit in a chat for hours. Drawings get referenced from the wrong revision. Subcons show up without the latest scope.</p>
+      <div class="kicker">The problem</div>
+      <h2>Everyone does the work twice.</h2>
+      <p class="sub">On construction sites, coordination happens on WhatsApp, voice notes and photos: fast, informal, and legally fragile. The moment money or time is at stake, it has to be re-entered into the record that actually counts. Decisions fall through the cracks in between.</p>
+      <div class="chats"><span>WhatsApp groups</span><span>Voice notes</span><span>Photo gallery</span><span>Email</span><span>Letterhead</span><span class="us">→ Co-Atrium</span></div>
     </div>
-    <div class="tools-juggle">
-      <div class="tool-chip crossed">WhatsApp Groups</div>
-      <div class="tool-chip crossed">Google Drive</div>
-      <div class="tool-chip crossed">Excel Snag List</div>
-      <div class="tool-chip crossed">Email Threads</div>
-      <div class="tool-chip crossed">Paper Site Diary</div>
-      <div class="tool-chip crossed">Photo App</div>
-      <div class="tool-chip crossed">Sticky Notes</div>
-      <div class="tool-chip" style="background:rgba(13,148,136,0.1);border-color:rgba(13,148,136,0.3);color:#0d9488;font-weight:700;text-decoration:none;">
-        → Co-Atrium
-      </div>
+    <div class="flaws">
+      <div class="flaw"><span class="n">01</span><div><h4>Scattered</h4><p>Spread across dozens of chats.</p></div></div>
+      <div class="flaw"><span class="n">02</span><div><h4>Unattributed</h4><p>Who said what, and when?</p></div></div>
+      <div class="flaw"><span class="n">03</span><div><h4>Unlinked</h4><p>Not tied to drawings or contracts.</p></div></div>
     </div>
   </div>
 </section>
 
-<!-- FEATURES -->
-<section class="features" id="features">
+<!-- WHY IT MATTERS -->
+<section>
   <div class="container">
-    <div class="section-eyebrow">What's inside</div>
-    <h2 class="section-h2 serif">Designed for the way construction actually works.</h2>
-    <p class="section-sub">Every screen is filtered and prioritised for the role looking at it. PMs see one thing, foremen see another, subcons see only what's theirs.</p>
-
-    <div class="feature-grid">
-      <div class="feature">
-        <div class="feature-icon">
-          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-            <rect x="2" y="2" width="8" height="8" rx="2" stroke="#0d9488" stroke-width="1.6"/>
-            <rect x="12" y="2" width="8" height="8" rx="2" stroke="#0d9488" stroke-width="1.6"/>
-            <rect x="2" y="12" width="8" height="8" rx="2" stroke="#0d9488" stroke-width="1.6"/>
-            <rect x="12" y="12" width="8" height="8" rx="2" fill="rgba(13,148,136,0.15)" stroke="#0d9488" stroke-width="1.6"/>
-          </svg>
-        </div>
-        <h3>One Project, One View</h3>
-        <p>The dashboard surfaces every critical item at a glance — open tasks, unresolved issues, pending RFIs, active subcontractors. Stop digging through tabs.</p>
-      </div>
-
-      <div class="feature">
-        <div class="feature-icon">
-          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-            <rect x="3" y="2" width="16" height="18" rx="2" stroke="#0d9488" stroke-width="1.6"/>
-            <circle cx="7" cy="7" r="1.5" fill="#0d9488"/>
-            <circle cx="11" cy="7" r="1.5" fill="#d97706"/>
-            <circle cx="15" cy="7" r="1.5" fill="#dc2626"/>
-            <path d="M5 12h12M5 15h8" stroke="#0d9488" stroke-width="1.2" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <h3>Drawing Version Control</h3>
-        <p>Colour-coded status — Approved, In Review, Superseded. Never reference an old drawing again. Every revision is tracked, every change is logged.</p>
-      </div>
-
-      <div class="feature">
-        <div class="feature-icon">
-          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-            <path d="M11 2L2 18h18L11 2z" stroke="#0d9488" stroke-width="1.6" stroke-linejoin="round"/>
-            <path d="M11 8v4" stroke="#0d9488" stroke-width="1.6" stroke-linecap="round"/>
-            <circle cx="11" cy="15" r="1" fill="#0d9488"/>
-          </svg>
-        </div>
-        <h3>Priority-Tagged Issues</h3>
-        <p>Snags raised on site land directly in the PM's hands with HIGH / MED / LOW priority. Assign, comment, and resolve — all in one thread, fully audited.</p>
-      </div>
-
-      <div class="feature">
-        <div class="feature-icon">
-          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-            <path d="M3 5a2 2 0 012-2h12a2 2 0 012 2v9a2 2 0 01-2 2H7l-4 4V5z" stroke="#0d9488" stroke-width="1.6" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <h3>Direct Line to Site</h3>
-        <p>Chat with foremen, subcons, and consultants in context. Every conversation is attached to the project, never lost in a personal WhatsApp.</p>
-      </div>
-
-      <div class="feature">
-        <div class="feature-icon">
-          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-            <rect x="5" y="2" width="12" height="18" rx="2.5" stroke="#0d9488" stroke-width="1.6"/>
-            <path d="M10 17h2" stroke="#0d9488" stroke-width="1.6" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <h3>Mobile-First, Built for Site</h3>
-        <p>Photos, drawing markups, issue raising — all work the same on a phone in the rain as on a laptop in the office. Offline-tolerant, glove-friendly.</p>
-      </div>
-
-      <div class="feature">
-        <div class="feature-icon">
-          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-            <circle cx="11" cy="11" r="8" stroke="#0d9488" stroke-width="1.6"/>
-            <path d="M11 6v5l3 2" stroke="#0d9488" stroke-width="1.6" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <h3>Full Audit Trail</h3>
-        <p>Every task, issue, drawing revision, and approval is timestamped and attributed. When the regulator or your client asks, you have the answer.</p>
-      </div>
+    <div class="kicker">Why it matters</div>
+    <h2>The costliest failures happen before the work starts.</h2>
+    <p class="sub">What we heard across our validation interviews with designers and main contractors, from small renovation firms to large public-sector jobs.</p>
+    <div class="cards3">
+      <div class="card"><div class="big">5–15%</div><h3>of project value lost to rework</h3><p>It tracks how systematised a firm is, not its size. The less-systematised firms bleed most.</p></div>
+      <div class="card"><div class="big">~S$200k</div><h3>out of pocket from one verbal instruction</h3><p>Acted on before it was recorded. Another operator recovered the identical scenario simply by capturing it in real time.</p></div>
+      <div class="card"><div class="big">#1</div><h3>Documentation is the operators’ own priority</h3><p>Operators independently called it their most important discipline, without us raising it.</p></div>
     </div>
+    <div class="quote">Changes captured late miss the claim window. Under standard-form contracts, a missed variation deadline is unclaimable, and disputes are won and lost on the paper trail.<small>“Black and white” is every operator’s phrase. A scattered record can’t defend a claim at final account.</small></div>
   </div>
 </section>
 
-<!-- SHOWCASE -->
-<section class="showcase">
+<!-- THREE FUNCTIONS -->
+<section class="alt" id="how">
   <div class="container">
-    <div class="section-eyebrow">A peek inside</div>
-    <h2 class="section-h2 serif">Premium tools for professionals.</h2>
-    <p class="section-sub">Clean, considered, fast. Designed to feel like a tool you're proud to open in front of a client.</p>
-
-    <div class="showcase-frame">
-      <div class="showcase-window-bar"><span></span><span></span><span></span></div>
-      <div class="showcase-screen">
-        <div class="showcase-sidebar">
-          <div class="showcase-logo">Co-Atrium</div>
-          <div class="showcase-tagline">Construction coordination</div>
-          <div class="showcase-nav-item active">⊞ Dashboard</div>
-          <div class="showcase-nav-item">☑ Tasks</div>
-          <div class="showcase-nav-item">⬡ Drawings</div>
-          <div class="showcase-nav-item">◉ Messages</div>
-        </div>
-        <div class="showcase-main">
-          <div class="showcase-h">Dashboard</div>
-          <div class="showcase-sub">Today, Apr 23 · Week 18 of 52</div>
-          <div class="showcase-stats">
-            <div class="showcase-stat"><div class="showcase-stat-v">24</div><div class="showcase-stat-l">Tasks</div></div>
-            <div class="showcase-stat"><div class="showcase-stat-v" style="color:#dc2626;">7</div><div class="showcase-stat-l">Issues</div></div>
-            <div class="showcase-stat"><div class="showcase-stat-v" style="color:#d97706;">3</div><div class="showcase-stat-l">RFIs</div></div>
-            <div class="showcase-stat"><div class="showcase-stat-v" style="color:#0d9488;">11</div><div class="showcase-stat-l">Subs</div></div>
-          </div>
-          <div class="showcase-alert">
-            <div class="showcase-alert-t">⚠ 2 Critical Issues</div>
-            <div class="showcase-alert-s">Rebar misalignment + concrete pour delay</div>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <div style="padding:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
-              <div style="font-size:9px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Open Issues</div>
-              <div style="font-size:10px;color:var(--navy);margin-bottom:3px;">Rebar misalignment</div>
-              <div style="font-size:10px;color:var(--navy);margin-bottom:3px;">Concrete pour delayed</div>
-              <div style="font-size:10px;color:var(--navy);">MEP clash — Shaft B</div>
-            </div>
-            <div style="padding:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
-              <div style="font-size:9px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Activity</div>
-              <div style="font-size:10px;color:var(--navy);margin-bottom:3px;">📸 3 photos uploaded</div>
-              <div style="font-size:10px;color:var(--navy);margin-bottom:3px;">✓ Task closed</div>
-              <div style="font-size:10px;color:var(--navy);">📄 Drawing A-103 Rev C</div>
-            </div>
-          </div>
-        </div>
+    <div class="center">
+      <div class="kicker">Three functions, one app</div>
+      <h2>Keep working the way you do. End up with the record.</h2>
+      <p class="sub">Photos and voice notes in, formal documentation out, with a contract-aware clock watching the deadlines.</p>
+    </div>
+    <div class="funcs">
+      <div class="func">
+        <div class="shot"><img src="assets/site/capture.jpg" alt="Capture screen: annotated site photo, location Wet Kitchen, classification and voice note" width="402" height="874"></div>
+        <div class="num">01</div><h3>Capture</h3>
+        <p>Snap a photo, mark up the problem and add a voice note in any language. It becomes a clear, tagged English record, and the original words are kept so the English can be checked.</p>
+      </div>
+      <div class="func">
+        <div class="shot"><img src="assets/site/email.jpg" alt="Draft email screen with a confirmation email to the client and attachments" width="402" height="874"></div>
+        <div class="num">02</div><h3>Draft email</h3>
+        <p>It reads the whole project thread and writes the formal email or document for you. A person checks and approves it. Nothing goes out on its own.</p>
+      </div>
+      <div class="func">
+        <div class="shot bottom"><img src="assets/site/deadline.jpg" alt="VO approval status showing day 11 of a 14-day contract window and reminder history" width="402" height="874"></div>
+        <div class="num">03</div><h3>Flag deadline</h3>
+        <p>It reads your contract and reminds you before a deadline is missed, with reminders and escalation when an approval is still pending.</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- BUILT FOR -->
-<section class="built-for" id="built-for">
-  <div class="container built-for-grid">
-    <div>
-      <div class="section-eyebrow" style="text-align:left;">Built for</div>
-      <h2 class="serif">Singapore SMEs running real jobsites.</h2>
-      <p style="font-size:15px;color:var(--muted);line-height:1.6;">We've designed Co-Atrium for the main contractors, project managers, and site teams working on jobs from $5M to $50M — not the global tier-1s with $100k/year licences.</p>
+<!-- END TO END -->
+<section>
+  <div class="container">
+    <div class="kicker">One instruction, end to end</div>
+    <h2>From a voice note on site to a written record in minutes.</h2>
+    <div class="flow">
+      <div class="step"><div class="lbl">On site</div>
+        <p>Foreman sends a photo + Bengali voice note.</p>
+        <div class="vn">▶<i></i>0:12</div>
+        <p style="font-size:13px;color:var(--muted)">“Client’s rep wants the kitchen wall at #05-03 moved back 200 mm.”</p></div>
+      <div class="step"><div class="lbl">1 · Capture</div>
+        <p>Photo marked up and tagged: <b>#05-03 · Kitchen · VO</b></p>
+        <ul><li>Voice note → Bengali text → English</li><li>Foreman checks the Bengali</li><li>PM reads the English</li></ul></div>
+      <div class="step"><div class="lbl">2 · Draft email</div>
+        <p>Pulls in this wall’s history and drafts “Confirmation of Verbal Instruction, #05-03”.</p>
+        <ul><li>Marked-up photo + earlier messages</li><li>PM approves and sends</li><li>Time-stamped and logged</li></ul></div>
+      <div class="step"><div class="lbl">3 · Flag deadline</div>
+        <p>Sees a change to the agreed work and checks the contract’s deadlines for it.</p>
+        <ul><li>Works out the due date</li><li>“Kitchen wall done by 3 Dec”</li><li>Reminds the PM in time</li></ul></div>
     </div>
-    <div class="built-for-points">
-      <div class="point">
-        <div class="point-check">
-          <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><path d="M3 7l2.5 2.5L10 4" stroke="#0d9488" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </div>
-        <div class="point-text">
-          <h4>Compliant with BCA and SS reporting</h4>
-          <p>Audit trails, drawing approvals, and submission-ready documentation built in.</p>
-        </div>
-      </div>
-      <div class="point">
-        <div class="point-check">
-          <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><path d="M3 7l2.5 2.5L10 4" stroke="#0d9488" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </div>
-        <div class="point-text">
-          <h4>Works for multilingual site teams</h4>
-          <p>Interface in English, with critical fields supporting Malay, Tamil, and Mandarin tagging.</p>
-        </div>
-      </div>
-      <div class="point">
-        <div class="point-check">
-          <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><path d="M3 7l2.5 2.5L10 4" stroke="#0d9488" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </div>
-        <div class="point-text">
-          <h4>SME-priced, not enterprise-priced</h4>
-          <p>Flat per-project pricing. No "talk to sales", no per-seat tier games. You'll know what you pay.</p>
-        </div>
-      </div>
-      <div class="point">
-        <div class="point-check">
-          <svg width="13" height="13" fill="none" viewBox="0 0 13 13"><path d="M3 7l2.5 2.5L10 4" stroke="#0d9488" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </div>
-        <div class="point-text">
-          <h4>Onboard a project in a day</h4>
-          <p>No three-month "implementation" — drop in your drawings, invite your subcons, and start on Monday.</p>
-        </div>
-      </div>
+    <p class="illus">Illustrative example.</p>
+    <p class="outcome">No retyping. A written record within minutes. A deadline nobody has to remember.</p>
+  </div>
+</section>
+
+<!-- PRINCIPLES -->
+<section class="alt">
+  <div class="container">
+    <div class="kicker">Our approach</div>
+    <h2>Documentation as an automatic byproduct.</h2>
+    <p class="sub">Principles we set from industry interviews, competitor research (WhatsApp, Procore, Fieldwire) and the apps we studied (Snapchat, Slack, Reddit, Telegram, Tinder).</p>
+    <div class="principles">
+      <div class="pr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><h4>Photo- and thread-based</h4><p>Camera first, one thread per issue instead of one group chat per site.</p></div>
+      <div class="pr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><h4>Contract-aware clock</h4><p>Reads the contract and tracks the deadlines for each event: instructions, VOs, extensions of time.</p></div>
+      <div class="pr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><h4>Recorded on the spot</h4><p>Changes are documented when they’re given, and the right party is notified.</p></div>
+      <div class="pr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><h4>Auto documentation</h4><p>The record builds itself from the work people already do.</p></div>
+      <div class="pr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><h4>Minimal training</h4><p>Built for an older, phone-first, multilingual workforce in site conditions.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHO -->
+<section id="who">
+  <div class="container">
+    <div class="kicker">Who it’s for</div>
+    <h2>The messy middle.</h2>
+    <p class="sub">Singapore mid-market design-and-build main contractors: complex enough to hurt, not yet systematised.</p>
+    <div class="icp">
+      <div class="seg"><div class="tag">Too small</div><h4>Personal oversight</h4><p>Personal oversight absorbs the pain.</p></div>
+      <div class="seg us"><div class="tag">Our customer</div><h4>Messy-middle main contractors</h4><p>Complex enough to hurt, not yet systematised. Decide on WhatsApp, then re-enter it into email or letterhead to make it count.</p></div>
+      <div class="seg"><div class="tag">Too regulated / mature</div><h4>Formal processes</h4><p>Formal processes pre-empt it, or they’ve already built their own systems.</p></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>4,370</b><span>licensed general builders in Singapore (GB1 1,531 + GB2 2,839)</span></div>
+      <div class="stat"><b>~2,100</b><span>firms that fit our customer profile</span></div>
+      <div class="stat"><b>S$44.2B → S$60.1B</b><span>Singapore construction market, 2026 → 2032 (5.12% CAGR)</span></div>
+    </div>
+    <p class="src">Market size source: Mordor Intelligence.</p>
+
+    <table>
+      <thead><tr><th>Type</th><th>Examples</th><th>Gap</th></tr></thead>
+      <tbody>
+        <tr><td>Enterprise CDE / PM</td><td>Procore, Aconex, Autodesk</td><td>Powerful but heavy and expensive, built for big firms with a document controller. The messy middle can’t adopt them.</td></tr>
+        <tr><td>Reality capture</td><td>OpenSpace, Airsquire</td><td>360 / scan documentation. Not real-time coordination, not contract-aware.</td></tr>
+        <tr><td>Work-chat / AI on site</td><td>OnSite, in-house WhatsApp bots</td><td>Organises chat, but no bridge to the email and contract record. AI over WhatsApp floods rather than targets.</td></tr>
+      </tbody>
+    </table>
+    <p class="loop">Everyone captures conversations. Nobody closes the contractual loop.</p>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="alt">
+  <div class="container">
+    <div class="center">
+      <div class="kicker">Where we are</div>
+      <h2>Wireframes done. Prototype in testing.</h2>
+      <p class="sub">First user test: the founder-director of a design-and-build firm ran the clickable prototype on his phone without prompting. Threads instead of WhatsApp groups, digital client sign-off and searchable voice notes worked for him.</p>
+    </div>
+    <div class="road">
+      <div class="ph done"><div class="d">✓</div><div><div class="t">Wireframes</div><div class="s">Core features</div></div></div>
+      <div class="ph done"><div class="d">✓</div><div><div class="t">Clickable prototype</div><div class="s">Linked in Figma</div></div></div>
+      <div class="ph now"><div class="d">3</div><div><div class="t">User testing</div><div class="s">Feedback &amp; iteration — now</div></div></div>
+      <div class="ph"><div class="d">4</div><div><div class="t">Build the MVP</div><div class="s">Capture, Record, Engine</div></div></div>
+      <div class="ph"><div class="d">5</div><div><div class="t">Launch</div><div class="s">Warm network first</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section>
+  <div class="container">
+    <div class="kicker">Team Sharks</div>
+    <h2>Challenging a “dinosaur” industry with a fresh, new perspective.</h2>
+    <div class="team">
+      <div class="mem"><div class="av">J</div><b>Joshua</b><span>ASD · Sales &amp; Finance</span></div>
+      <div class="mem"><div class="av">N</div><b>Nigel</b><span>ASD · Design &amp; Construction</span></div>
+      <div class="mem"><div class="av">K</div><b>Keagan</b><span>CSD · Web &amp; Mobile Development</span></div>
+      <div class="mem"><div class="av">V</div><b>Valerie</b><span>CSD · Web &amp; Mobile Development</span></div>
+      <div class="mem"><div class="av">E</div><b>Elijah</b><span>CSD · Cyber Security &amp; Software Engineering</span></div>
     </div>
   </div>
 </section>
 
 <!-- FINAL CTA -->
-<section class="cta-final">
-  <h2 class="serif">Stop juggling. <em>Start coordinating.</em></h2>
-  <p>See the prototype your friends are testing right now. No signup, no install — just open and explore.</p>
-  <a href="app.html" class="btn btn-primary">Open the live demo →</a>
+<section class="final">
+  <h2>Click through the prototype.</h2>
+  <p>Capture a site photo, approve a VO, cost it as the QS and sign it off as the client. No signup, no install.</p>
+  <a href="app.html" class="btn">Open the live demo →</a>
 </section>
 
-<!-- FOOTER -->
 <footer>
-  <div class="container">
-    Co-Atrium · Built in Singapore · <a href="https://github.com/yeelaiii/Co-Atrium" target="_blank">GitHub</a>
-  </div>
+  <div class="container">Co-Atrium · Team Sharks · <a href="https://github.com/yeelaiii/Co-Atrium" target="_blank" rel="noopener">GitHub</a></div>
 </footer>
 
 </body>
