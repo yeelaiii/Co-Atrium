@@ -1,14 +1,13 @@
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, SectionList, Text, View } from 'react-native';
 
-import { approvalProgress, formatSentAt, VO_BUCKETS, voBucket, voCode, type VariationOrder, type VoBucket } from '@/lib/variation-orders';
+import { formatSentAt, progressText, VO_BUCKETS, voBucket, voCode, type VariationOrder, type VoBucket } from '@/lib/variation-orders';
 import { useTheme } from '@/theme/use-theme';
 
 import { NoPhoto, VoPhoto } from './VoPhoto';
 
 function VoRow({ vo, bucket, onPress }: { vo: VariationOrder; bucket: VoBucket; onPress: () => void }) {
-  const { done, total } = approvalProgress(vo);
-  const progress = total === 0 ? 'No approvers' : `${done} of ${total} approved`;
+  const progress = progressText(vo);
   const sender = vo.sentByName ?? 'Former member';
   return (
     <Pressable
@@ -101,7 +100,7 @@ export function VoListView({ variationOrders, me, loading, failed, reload, onOpe
       renderSectionFooter={({ section }) =>
         section.data.length === 0 ? (
           <Text className="font-manrope text-sm text-text-secondary dark:text-text-secondary-dark">
-            {section.bucket === 'yours' ? 'Nothing is waiting for your approval.' : 'None.'}
+            {section.bucket === 'yours' ? 'Nothing is waiting on you.' : 'None.'}
           </Text>
         ) : null
       }

@@ -1,11 +1,13 @@
-import type { VoContractStatus, VoSource } from '@shared/contracts/variations.ts';
+import { currentStep, VO_STATUS_LABEL, VO_STEP_LABEL, VO_STEPS, type VoContractStatus, type VoSource, type VoStep } from '@shared/contracts/variations.ts';
 import type { Party } from '@shared/deadlines/rules.ts';
 import { File } from 'expo-file-system';
 
+import type { JobRole } from '@/lib/projects';
 import { supabase } from '@/lib/supabase';
 
-export type Approver = { userId: string | null; name: string | null; approvedAt: string | null };
-/** Someone the VO is shared with (the sender, people they included, and every approver). */
+/** Someone chosen to approve one step of a VO (migration 0027). */
+export type StepApprover = { step: VoStep; userId: string | null; name: string | null; approvedAt: string | null };
+/** Someone the VO is shared with (the sender, people they included, and every step approver). */
 export type Participant = { userId: string; name: string | null };
 
 export type VariationOrder = {
@@ -19,13 +21,13 @@ export type VariationOrder = {
   sentAt: string;
   sentById: string | null;
   sentByName: string | null;
-  status: 'pending' | 'approved';
-  approvedAt: string | null;
-  approvers: Approver[];
+  /** The steps that apply to this VO, in order (always ending with agreed). */
+  steps: VoStep[];
+  stepApprovers: StepApprover[];
   participants: Participant[];
   /** Storage paths of the photos sent with the VO (not those added later in the thread). */
   photos: string[];
-  /** Contractual layer (migration 0023), separate from the internal approval `status`. */
+  /** Contractual layer (migration 0023). Its status is the VO's only status, moved along by step approvals. */
   contract: VoContract;
 };
 
@@ -45,21 +47,77 @@ export type VoContract = {
   eotEventId: string | null;
 };
 
-/** Where a VO sits for the signed-in user. */
-export type VoBucket = 'pending' | 'yours' | 'completed';
+/** Where a VO sits for the signed-in user: their turn to approve, still moving, or closed. */
+export type VoBucket = 'yours' | 'pending' | 'completed';
 
 // Display order of the list view and the triage view.
 export const VO_BUCKETS: { bucket: VoBucket; label: string }[] = [
-  { bucket: 'pending', label: 'Pending approval' },
-  { bucket: 'yours', label: 'Pending your approval' },
-  { bucket: 'completed', label: 'Completed' },
+  { bucket: 'yours', label: 'Waiting on you' },
+  { bucket: 'pending', label: 'In progress' },
+  { bucket: 'completed', label: 'Closed' },
 ];
 
-export const voBucket = (vo: VariationOrder, me: string | undefined): VoBucket => {
-  if (vo.status === 'approved') return 'completed';
-  if (me && vo.approvers.some((a) => a.userId === me && !a.approvedAt)) return 'yours';
-  return 'pending';
+/** The step waiting to be approved; null once agreed, rejected or withdrawn. */
+export const voCurrentStep = (vo: VariationOrder) => currentStep(vo.contract.status, vo.steps);
+
+export const approversOf = (vo: VariationOrder, step: VoStep) => vo.stepApprovers.filter((a) => a.step === step);
+
+/** Everyone on the step approved it (a finished step's approvals never change). */
+export const stepCompleted = (vo: VariationOrder, step: VoStep) => {
+  const list = approversOf(vo, step);
+  return list.length > 0 && list.every((a) => a.approvedAt);
 };
+
+/** Whether the step's record exists, so it can be approved. Mirrors private.vo_step_recorded. */
+export const stepRecorded = (vo: VariationOrder, step: VoStep) => {
+  const c = vo.contract;
+  switch (step) {
+    case 'instructed':
+      return c.instructionEventId !== null;
+    case 'quotation_submitted':
+      return c.claimed !== null;
+    case 'valuation_issued':
+      return c.assessed !== null;
+    case 'agreed':
+      return c.agreed !== null;
+  }
+};
+
+/** The signed-in user is on the current step and has not approved it yet. */
+export const isMyTurn = (vo: VariationOrder, me: string | undefined) => {
+  const step = voCurrentStep(vo);
+  return !!me && !!step && approversOf(vo, step).some((a) => a.userId === me && !a.approvedAt);
+};
+
+export const voBucket = (vo: VariationOrder, me: string | undefined): VoBucket => {
+  if (!voCurrentStep(vo)) return 'completed';
+  return isMyTurn(vo, me) ? 'yours' : 'pending';
+};
+
+/** One line on where the VO stands: "Quotation · 1 of 2 approved", "Valuation · nobody chosen", "Agreed". */
+export function progressText(vo: VariationOrder): string {
+  const step = voCurrentStep(vo);
+  if (!step) return VO_STATUS_LABEL[vo.contract.status];
+  const list = approversOf(vo, step);
+  const prefix = vo.contract.status === 'disputed' ? 'Disputed · ' : '';
+  if (list.length === 0) return `${prefix}${VO_STEP_LABEL[step]} · nobody chosen`;
+  return `${prefix}${VO_STEP_LABEL[step]} · ${list.filter((a) => a.approvedAt).length} of ${list.length} approved`;
+}
+
+// Who usually handles each step, by member role and contract side: suggested first when choosing
+// people. A QS on the contractor's side quotes; one on the client's side values.
+const SUGGEST: Record<VoStep, { jobRoles: JobRole[]; parties: Party[] }> = {
+  instructed: { jobRoles: ['contract_admin', 'project_director'], parties: ['contract_admin', 'employer'] },
+  quotation_submitted: { jobRoles: ['quantity_surveyor', 'trades'], parties: ['contractor', 'subcontractor'] },
+  valuation_issued: { jobRoles: ['quantity_surveyor'], parties: ['qs', 'consultant', 'contract_admin'] },
+  agreed: { jobRoles: ['project_director', 'project_manager', 'contract_admin'], parties: ['employer', 'contract_admin'] },
+};
+
+export function isSuggestedFor(step: VoStep, m: { job_role: JobRole | null; contract_party: Party | null }) {
+  const s = SUGGEST[step];
+  if (m.contract_party && s.parties.includes(m.contract_party)) return true;
+  return !!m.job_role && s.jobRoles.includes(m.job_role) && !m.contract_party;
+}
 
 /** VOs in bucket order, newest first within each bucket. */
 export function sortVariationOrders(list: VariationOrder[], me: string | undefined) {
@@ -69,20 +127,15 @@ export function sortVariationOrders(list: VariationOrder[], me: string | undefin
 
 export const voCode = (vo: Pick<VariationOrder, 'number'>) => `VO-${vo.number}`;
 
-export const approvalProgress = (vo: VariationOrder) => {
-  const done = vo.approvers.filter((a) => a.approvedAt).length;
-  return { done, total: vo.approvers.length };
-};
-
 // ---------------------------------------------------------------------
 // Fetching
 // ---------------------------------------------------------------------
 
-export const VO_SELECT = `id, project_id, number, name, location, requested_by, description, sent_at, sent_by, status, approved_at,
+export const VO_SELECT = `id, project_id, number, name, location, requested_by, description, sent_at, sent_by, steps,
   contract_status, contract_status_at, source, instructing_party, instruction_event_id, instruction_reference,
   claimed_amount, assessed_amount, agreed_amount, is_omission, time_impact_days_claimed, time_impact_days_agreed, eot_event_id,
   sender:profiles!sent_by(display_name),
-  variation_order_approvers(user_id, approved_at, created_at, profile:profiles!user_id(display_name)),
+  variation_order_step_approvers(step, user_id, approved_at, created_at, profile:profiles!user_id(display_name)),
   variation_order_participants(user_id, created_at, profile:profiles!user_id(display_name)),
   variation_order_attachments(storage_path, kind, comment_id, created_at)`;
 
@@ -96,8 +149,7 @@ type VoRow = {
   description: string | null;
   sent_at: string;
   sent_by: string | null;
-  status: 'pending' | 'approved';
-  approved_at: string | null;
+  steps: VoStep[];
   contract_status: VoContractStatus;
   contract_status_at: string;
   source: VoSource | null;
@@ -112,7 +164,8 @@ type VoRow = {
   time_impact_days_agreed: number | null;
   eot_event_id: string | null;
   sender: { display_name: string | null } | null;
-  variation_order_approvers: {
+  variation_order_step_approvers: {
+    step: VoStep;
     user_id: string | null;
     approved_at: string | null;
     created_at: string;
@@ -137,11 +190,10 @@ export function mapVoRow(row: VoRow): VariationOrder {
     sentAt: row.sent_at,
     sentById: row.sent_by,
     sentByName: row.sender?.display_name ?? null,
-    status: row.status,
-    approvedAt: row.approved_at,
-    approvers: [...row.variation_order_approvers]
-      .sort((a, b) => a.created_at.localeCompare(b.created_at))
-      .map((a) => ({ userId: a.user_id, name: a.profile?.display_name ?? null, approvedAt: a.approved_at })),
+    steps: VO_STEPS.filter((s) => row.steps.includes(s)),
+    stepApprovers: [...(row.variation_order_step_approvers ?? [])]
+      .sort((a, b) => VO_STEPS.indexOf(a.step) - VO_STEPS.indexOf(b.step) || a.created_at.localeCompare(b.created_at))
+      .map((a) => ({ step: a.step, userId: a.user_id, name: a.profile?.display_name ?? null, approvedAt: a.approved_at })),
     participants: [...(row.variation_order_participants ?? [])]
       .sort((a, b) => a.created_at.localeCompare(b.created_at))
       .map((p) => ({ userId: p.user_id, name: p.profile?.display_name ?? null })),

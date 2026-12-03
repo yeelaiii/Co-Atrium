@@ -1,7 +1,7 @@
 // Contractual layer of variation orders: lifecycle, transitions and contract sum maths.
 // Pure: shared by the app (@shared/contracts/variations.ts), the Edge Functions and the tests.
 // The transition list must match private.vo_status_transitions (migration 0023); a pgTAP test
-// checks the SQL copy row for row.
+// checks the SQL copy row for row. Steps and who approves them: migration 0027.
 
 import type { EventType } from './eventTypes.ts';
 
@@ -70,22 +70,92 @@ export function transitionPairs(): [VoContractStatus, VoContractStatus][] {
   return VO_CONTRACT_STATUSES.flatMap((from) => VO_TRANSITIONS[from].map((to) => [from, to] as [VoContractStatus, VoContractStatus]));
 }
 
+// ---------------------------------------------------------------------
+// Steps (migration 0027). The main line is made of steps, each approved by the people chosen
+// for it. Mirrors private.vo_step_rank / vo_current_step / vo_normalise_steps in SQL.
+// ---------------------------------------------------------------------
+
+export const VO_STEPS = ['instructed', 'quotation_submitted', 'valuation_issued', 'agreed'] as const;
+export type VoStep = (typeof VO_STEPS)[number];
+
+/** What the step is, as a noun: "approve the quotation". */
+export const VO_STEP_LABEL: Record<VoStep, string> = {
+  instructed: 'Instruction',
+  quotation_submitted: 'Quotation',
+  valuation_issued: 'Valuation',
+  agreed: 'Agreement',
+};
+
+/** Who usually does the step: a hint when choosing people, never enforced. */
+export const VO_STEP_HINT: Record<VoStep, string> = {
+  instructed: 'Usually the Architect or Superintending Officer',
+  quotation_submitted: "Usually the contractor's QS",
+  valuation_issued: "Usually the client's QS",
+  agreed: 'Usually the client, or the Architect for them',
+};
+
+export const VO_FINAL_STATUSES: VoContractStatus[] = ['agreed', 'rejected', 'withdrawn'];
+
+/** Position on the main line; unconfirmed and identified come before every step. */
+export function stepRank(s: VoContractStatus): number | null {
+  switch (s) {
+    case 'unconfirmed':
+    case 'identified':
+      return 0;
+    case 'instructed':
+      return 1;
+    case 'quotation_submitted':
+      return 2;
+    case 'valuation_issued':
+      return 3;
+    case 'agreed':
+      return 4;
+    default:
+      return null;
+  }
+}
+
+/** Unique, known steps in line order, always ending with agreed. */
+export function normaliseSteps(steps: readonly string[]): VoStep[] {
+  const set = new Set<string>([...steps, 'agreed']);
+  return VO_STEPS.filter((s) => set.has(s));
+}
+
+/** The step waiting to be approved; null once agreed, rejected or withdrawn. A disputed VO can only still be agreed. */
+export function currentStep(status: VoContractStatus, steps: readonly VoStep[]): VoStep | null {
+  if (VO_FINAL_STATUSES.includes(status)) return null;
+  if (status === 'disputed') return 'agreed';
+  const rank = stepRank(status)!;
+  return normaliseSteps(steps).find((s) => stepRank(s)! > rank) ?? null;
+}
+
+export type StepState = 'done' | 'current' | 'upcoming' | 'skipped' | 'stopped';
+
 /**
- * Logging one of these events against a VO moves it to that status, when the move is allowed
- * (otherwise the status stays). Mirrors private.apply_vo_event (migration 0023).
+ * How one step shows on the progress line. `skipped`: not required for this VO. `stopped`: not
+ * reached before the VO was rejected, withdrawn or disputed. `completed`: everyone on the step
+ * approved it (approvals of a finished step never change), which tells how far a VO got once its
+ * status has left the main line.
  */
-export const VO_EVENT_STATUS: Partial<Record<EventType, VoContractStatus>> = {
+export function stepState(step: VoStep, status: VoContractStatus, steps: readonly VoStep[], completed: boolean): StepState {
+  if (!steps.includes(step)) return 'skipped';
+  if (currentStep(status, steps) === step) return 'current';
+  const rank = stepRank(status);
+  if (rank === null) return completed ? 'done' : 'stopped';
+  return stepRank(step)! <= rank ? 'done' : 'upcoming';
+}
+
+/**
+ * Logging this event while its step is current counts as the logger's approval, if they are on
+ * the step (and its amount is recorded). Mirrors private.vo_auto_approve. Events no longer move
+ * the status themselves, except an objection (to disputed).
+ */
+export const VO_EVENT_STEP: Partial<Record<EventType, VoStep>> = {
   instruction_issued: 'instructed',
   oral_instruction_confirmed: 'instructed',
   variation_quotation_submitted: 'quotation_submitted',
   variation_valuation_issued: 'valuation_issued',
-  variation_objection_served: 'disputed',
 };
-
-export function statusAfterEvent(current: VoContractStatus, eventType: string): VoContractStatus {
-  const target = (VO_EVENT_STATUS as Record<string, VoContractStatus | undefined>)[eventType];
-  return target && canTransition(current, target) ? target : current;
-}
 
 /** Rule groups suggested (never opened) when a VO records a claimed time impact. */
 export const VO_TIME_IMPACT_CHAINS = ['eot_notice'];

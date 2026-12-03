@@ -74,6 +74,7 @@ export function useVoContract(voId: string) {
       .channel(channelName(`vo-contract:${voId}`))
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'variation_orders', filter: `id=eq.${voId}` }, later)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'obligations', filter: `variation_order_id=eq.${voId}` }, later)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'variation_order_step_approvers', filter: `variation_order_id=eq.${voId}` }, later)
       .subscribe();
     return () => {
       if (timer.current) clearTimeout(timer.current);

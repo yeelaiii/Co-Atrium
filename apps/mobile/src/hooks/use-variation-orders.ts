@@ -11,7 +11,7 @@ const EMPTY: VariationOrder[] = [];
 
 /**
  * Every VO in a project, sorted for display (bucket order, newest first), kept live through
- * Realtime: new VOs and approvals show up without a pull-to-refresh.
+ * Realtime: new VOs, step approvals and status changes show up without a pull-to-refresh.
  */
 export function useVariationOrders(projectId: string) {
   const { session } = useAuth();
@@ -44,7 +44,7 @@ export function useVariationOrders(projectId: string) {
     const channel = supabase
       .channel(channelName(`vos:${projectId}`))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'variation_orders', filter }, later)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'variation_order_approvers', filter }, later)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'variation_order_step_approvers', filter }, later)
       // Being included in a VO is what makes it appear for someone.
       .on('postgres_changes', { event: '*', schema: 'public', table: 'variation_order_participants', filter }, later)
       .subscribe();

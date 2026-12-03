@@ -6,7 +6,7 @@ import { useTheme } from '@/theme/use-theme';
 import { VoIcon } from './icons';
 
 // Never colour alone: every status has an icon and a text label.
-// "Pending your approval" uses the accent: it is the one item that needs this person.
+// "Waiting on you" uses the accent: it is the one item that needs this person.
 const STYLE: Record<VoBucket, { icon: 'clock' | 'check'; light?: string; dark?: string; border: string; text: string }> = {
   pending: {
     icon: 'clock',

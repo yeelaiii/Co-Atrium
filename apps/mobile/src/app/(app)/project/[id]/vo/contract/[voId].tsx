@@ -1,4 +1,4 @@
-import { canTransition, VO_STATUS_LABEL, type VoContractStatus } from '@shared/contracts/variations.ts';
+import { canTransition, VO_STATUS_LABEL } from '@shared/contracts/variations.ts';
 import { formatShortDate, toSgt } from '@shared/deadlines/index.ts';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
@@ -7,13 +7,16 @@ import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, Text, 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ObligationRow } from '@/components/deadlines/ObligationRow';
-import { BackLink, cardClass, Disclaimer, PrimaryButton, SecondaryButton, SectionTitle } from '@/components/deadlines/ui';
+import { BackLink, cardClass, Disclaimer, SecondaryButton, SectionTitle } from '@/components/deadlines/ui';
 import { ContractStatusPill } from '@/components/vo/ContractStatusPill';
+import { recordActionFor, StepAction } from '@/components/vo/StepAction';
+import { VoProgress } from '@/components/vo/VoProgress';
+import { useMyMembership } from '@/hooks/use-my-role';
 import { useContract } from '@/hooks/use-contract';
 import { useVoContract } from '@/hooks/use-vo-contract';
 import { eventLabel, PARTY_LABEL, type ProjectEvent } from '@/lib/deadlines';
 import { getSignedUrl } from '@/lib/signed-urls';
-import { voCode } from '@/lib/variation-orders';
+import { approversOf, isMyTurn, voCode, voCurrentStep } from '@/lib/variation-orders';
 import {
   daysText,
   formatMoney,
@@ -24,6 +27,7 @@ import {
   type VoAction,
   type VoHistoryEntry,
 } from '@/lib/vo-contract';
+import { useAuth } from '@/providers/AuthProvider';
 import { useTheme } from '@/theme/use-theme';
 
 const when = (iso: string) => formatShortDate(toSgt(new Date(iso)).date, true);
@@ -43,31 +47,15 @@ type TimelineItem =
   | { kind: 'event'; at: string; key: string; event: ProjectEvent }
   | { kind: 'change'; at: string; key: string; changes: VoHistoryEntry[] };
 
-/** The next thing that usually happens to a VO in this status. */
-function nextStep(status: VoContractStatus, canConfirm: boolean): { action: VoAction; label: string } | null {
-  switch (status) {
-    case 'unconfirmed':
-      return { action: 'confirmation', label: 'Log written confirmation' };
-    case 'identified':
-      return { action: 'instruction', label: 'Log instruction' };
-    case 'instructed':
-      return { action: 'quotation', label: 'Log quotation' };
-    case 'quotation_submitted':
-      return { action: 'valuation', label: 'Log valuation' };
-    case 'valuation_issued':
-    case 'disputed':
-      return canConfirm ? { action: 'agree', label: 'Mark agreed' } : { action: 'objection', label: 'Log objection' };
-    default:
-      return null;
-  }
-}
-
 export default function VoContractScreen() {
   const { id, voId } = useLocalSearchParams<{ id: string; voId: string }>();
   const insets = useSafeAreaInsets();
   const theme = useTheme();
   const contract = useContract(id);
   const { vo, events, history, obligations, paymentClaims, loading, failed, reload } = useVoContract(voId);
+  const { session } = useAuth();
+  const me = session?.user.id;
+  const isOwner = useMyMembership(id).membership?.role === 'owner';
 
   const currency = useMemo(() => {
     const cur = contract.fields.get('currency')?.value;
@@ -119,9 +107,17 @@ export default function VoContractScreen() {
 
   const c = vo.contract;
   const staff = contract.isStaff;
-  const next = staff ? nextStep(c.status, contract.canConfirm) : null;
   const final = c.status === 'agreed' || c.status === 'rejected' || c.status === 'withdrawn';
-  const statusMoves = (['disputed', 'rejected', 'withdrawn'] as const).filter((s) => canTransition(c.status, s));
+  // The form the person on the current step uses is offered as the primary action (StepAction).
+  const mine = isMyTurn(vo, me) ? recordActionFor(vo) : null;
+  const step = voCurrentStep(vo);
+  const onCurrentStep = !!step && approversOf(vo, step).some((a) => a.userId === me);
+  // Who may leave the main line (migration 0027).
+  const statusMoves = (['disputed', 'rejected', 'withdrawn'] as const).filter(
+    (s) =>
+      canTransition(c.status, s) &&
+      (s === 'disputed' || isOwner || (s === 'rejected' ? onCurrentStep : vo.sentById === me)),
+  );
   const current = voCurrentAmount(vo);
 
   return (
@@ -159,11 +155,16 @@ export default function VoContractScreen() {
         </View>
       )}
 
-      {next && (
+      {staff && (
         <View className="mt-5">
-          <PrimaryButton label={next.label} onPress={() => go(next.action)} />
+          <StepAction vo={vo} me={me} onDone={reload} />
         </View>
       )}
+
+      <SectionTitle>Progress</SectionTitle>
+      <View className={`${cardClass} p-4`}>
+        <VoProgress vo={vo} me={me} currency={currency} />
+      </View>
 
       <SectionTitle>Amounts and time</SectionTitle>
       <View className={`${cardClass} overflow-hidden`}>
@@ -185,7 +186,7 @@ export default function VoContractScreen() {
       {staff && !final && (
         <View className="mt-4 gap-2">
           {(['instruction', 'quotation', 'valuation', 'objection'] as const)
-            .filter((a) => a !== next?.action)
+            .filter((a) => a !== mine)
             .filter((a) => (a === 'instruction' ? c.status === 'identified' || c.status === 'unconfirmed' : true))
             .map((a) => (
               <SecondaryButton
@@ -195,9 +196,6 @@ export default function VoContractScreen() {
                 onPress={() => go(a)}
               />
             ))}
-          {contract.canConfirm && next?.action !== 'agree' && canTransition(c.status, 'agreed') && (
-            <SecondaryButton icon="check" label="Mark agreed" onPress={() => go('agree')} />
-          )}
         </View>
       )}
       {staff && (

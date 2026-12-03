@@ -77,7 +77,7 @@ select lives_ok(format($$ select set_config('t.vo1', create_variation_order(
     %L, 'Move kitchen wall', 'Client', null, 'Shift 600mm east',
     jsonb_build_array(jsonb_build_object('kind','photo','path', %L),
                       jsonb_build_object('kind','voice','path', %L, 'duration_ms', 3000)),
-    approvers => array['66666666-6666-6666-6666-666666666666']::uuid[],
+    steps => '[{"step": "valuation_issued", "approvers": ["66666666-6666-6666-6666-666666666666"]}]'::jsonb,
     participants => array['33333333-3333-3333-3333-333333333333',
                           '22222222-2222-2222-2222-222222222222']::uuid[])::text, true) $$,
     tests.v('p1'), tests.v('p1') || '/bob-photo.jpg', tests.v('p1') || '/bob-voice.m4a'),
@@ -141,7 +141,7 @@ select is((select count(*)::int from variation_order_comments where variation_or
 
 -- Adding an approver later includes them too.
 select tests.auth_as('22222222-2222-2222-2222-222222222222');
-select add_variation_order_approvers(tests.v('vo1'), array['11111111-1111-1111-1111-111111111111']::uuid[]);
+select add_variation_step_approvers(tests.v('vo1'), 'quotation_submitted', array['11111111-1111-1111-1111-111111111111']::uuid[]);
 select tests.auth_as('11111111-1111-1111-1111-111111111111');
 select is((select count(*)::int from variation_orders where id = tests.v('vo1')), 1, 'alice sees it once asked to approve');
 

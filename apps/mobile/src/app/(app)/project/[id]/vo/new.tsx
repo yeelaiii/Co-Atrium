@@ -1,4 +1,4 @@
-import { VO_SOURCES, type VoSource } from '@shared/contracts/variations.ts';
+import { VO_SOURCES, VO_STEPS, type VoSource } from '@shared/contracts/variations.ts';
 import { formatShortDate, toSgt } from '@shared/deadlines/index.ts';
 import type { Party } from '@shared/deadlines/rules.ts';
 import * as Haptics from 'expo-haptics';
@@ -11,10 +11,13 @@ import { DateTimeField } from '@/components/deadlines/DateTimeField';
 import { OptionSheet } from '@/components/OptionSheet';
 import { MAX_ATTACHMENTS, PendingAttachments, RecordButton, usePhotoSource, useVoiceRecorder } from '@/components/vo/capture';
 import { VoIcon } from '@/components/vo/icons';
-import { PeoplePicker, splitPicks, type Picks } from '@/components/vo/PeoplePicker';
+import { PeoplePicker } from '@/components/vo/PeoplePicker';
+import { defaultPlan, planToJson, StepPlanner, type StepPlan } from '@/components/vo/StepPlanner';
+import { useMyMembership } from '@/hooks/use-my-role';
 import { useObligations } from '@/hooks/use-obligations';
 import { useProjectMembers } from '@/hooks/use-project-members';
 import { eventLabel, PARTIES, PARTY_LABEL, requestObligations, type ProjectEvent } from '@/lib/deadlines';
+import { isConfirmingRole } from '@/lib/projects';
 import { invalidateQueries } from '@/lib/query-cache';
 import { supabase } from '@/lib/supabase';
 import { cleanLine, cleanMultiline, uploadAttachments, voErrorMessage, type LocalAttachment } from '@/lib/variation-orders';
@@ -32,6 +35,17 @@ function Label({ text, optional = false, className = '' }: { text: string; optio
       {optional && <Text className="font-manrope text-text-secondary dark:text-text-secondary-dark"> (optional)</Text>}
     </Text>
   );
+}
+
+/**
+ * The plan adjusted for a mode: a site instruction always needs its written confirmation
+ * approved; from an instruction already logged, you are on that step, so linking it completes it.
+ */
+function planForMode(prev: StepPlan, mode: Mode, me: string | undefined): StepPlan {
+  const next = new Map(prev);
+  if (mode === 'site' && !next.has('instructed')) next.set('instructed', []);
+  if (mode === 'instruction' && me && (next.get('instructed') ?? []).length === 0) next.set('instructed', [me]);
+  return new Map(VO_STEPS.filter((s) => next.has(s)).map((s) => [s, next.get(s)!]));
 }
 
 const MODES = [
@@ -60,11 +74,16 @@ export default function NewVariationOrder() {
   const [requestedBy, setRequestedBy] = useState('');
   const [description, setDescription] = useState('');
   const [media, setMedia] = useState<LocalAttachment[]>([]);
-  // Only the people picked here (and the sender) can see the VO.
-  const [picks, setPicks] = useState<Picks>(new Map());
+  // Only the people picked here, the step approvers and the sender can see the VO.
+  const [picks, setPicks] = useState<Set<string>>(new Set());
+  const startMode: Mode = MODES.some((m) => m.key === initialMode) ? (initialMode as Mode) : 'scratch';
+  const [plan, setPlan] = useState<StepPlan>(() => planForMode(defaultPlan(), startMode, me));
+  const { membership } = useMyMembership(id);
+  const canChooseAgreed =
+    membership?.role === 'owner' || ((membership?.role === 'member') && isConfirmingRole(membership.job_role));
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [mode, setMode] = useState<Mode>(MODES.some((m) => m.key === initialMode) ? (initialMode as Mode) : 'scratch');
+  const [mode, setMode] = useState<Mode>(startMode);
   const [source, setSource] = useState<VoSource | null>(null);
   const [instructingParty, setInstructingParty] = useState<Party | null>(null);
   const [receivedAt, setReceivedAt] = useState(() => new Date());
@@ -85,8 +104,12 @@ export default function NewVariationOrder() {
   const { openPhotoSource, photoSheet } = usePhotoSource((photos) => setMedia((m) => [...m, ...photos]), remaining);
 
   const others = useMemo(() => members.filter((m) => m.user_id !== me), [members, me]);
-  const { approvers, participants } = splitPicks(picks);
+  const approverIds = new Set([...plan.values()].flat());
+  const participants = [...picks].filter((uid) => !approverIds.has(uid));
+  const reach = new Set([...approverIds, ...picks].filter((uid) => uid !== me)).size;
   const everyoneIncluded = others.length > 0 && others.every((m) => picks.has(m.user_id));
+  const firstStep = [...plan.keys()][0];
+  const firstStepEmpty = !!firstStep && (plan.get(firstStep) ?? []).length === 0;
 
   const voName = name.trim();
   const voLocation = location.trim();
@@ -99,18 +122,16 @@ export default function NewVariationOrder() {
     voRequestedBy.length > 0 &&
     cleanLine(voRequestedBy, 120) &&
     cleanMultiline(voDescription, 4000) &&
-    (mode === 'scratch' ? approvers.length > 0 : true) &&
     (mode !== 'site' || (!!instructingParty && cleanLine(reference.trim(), 60))) &&
     (mode !== 'instruction' || !!instruction);
   const canSend = valid && !sending && !recorder.recording;
 
-  const toggleEveryone = () =>
-    setPicks((prev) => {
-      if (everyoneIncluded) return new Map([...prev].filter(([, pick]) => pick === 'approver'));
-      const next = new Map(prev);
-      others.forEach((m) => next.has(m.user_id) || next.set(m.user_id, 'included'));
-      return next;
-    });
+  const toggleEveryone = () => setPicks(everyoneIncluded ? new Set() : new Set(others.map((m) => m.user_id)));
+
+  const chooseMode = (next: Mode) => {
+    setMode(next);
+    setPlan((prev) => planForMode(prev, next, me));
+  };
 
   const send = async () => {
     if (!canSend) return;
@@ -130,7 +151,7 @@ export default function NewVariationOrder() {
           vo_description: voDescription || null,
           ev_reference: reference.trim().replace(/-$/, '') || null,
           attachments,
-          approvers,
+          steps: planToJson(plan),
           participants,
         });
         if (res.error) throw res.error;
@@ -145,7 +166,7 @@ export default function NewVariationOrder() {
           vo_location: voLocation || null,
           vo_description: voDescription || null,
           attachments,
-          approvers,
+          steps: planToJson(plan),
           participants,
         });
         if (res.error) throw res.error;
@@ -203,7 +224,7 @@ export default function NewVariationOrder() {
           New variation order
         </Text>
         <Text className="mb-6 font-manrope text-sm text-text-secondary dark:text-text-secondary-dark">
-          Photograph the change, describe it, and choose who to include. Only the people you include can see it, and those marked as approvers are asked to approve. Everyone included gets a notification.
+          Photograph the change, describe it, and choose who approves each step. The VO moves to the next step once everyone on a step has approved. Only the people you choose can see it, and each gets a notification.
         </Text>
 
         <View accessibilityRole="tablist" className="mb-5 flex-row rounded-button border border-border bg-surface p-1 dark:border-border-dark dark:bg-surface-dark">
@@ -214,7 +235,7 @@ export default function NewVariationOrder() {
                 key={m.key}
                 accessibilityRole="tab"
                 accessibilityState={{ selected }}
-                onPress={() => setMode(m.key)}
+                onPress={() => chooseMode(m.key)}
                 className={`min-h-11 flex-1 items-center justify-center rounded-lg px-1 ${selected ? 'bg-background dark:bg-background-dark' : ''} active:opacity-70`}>
                 <Text
                   numberOfLines={1}
@@ -342,8 +363,30 @@ export default function NewVariationOrder() {
           className={`${inputClass} min-h-28 py-3`}
         />
 
+        <Text className="mb-1 mt-5 font-manrope-semibold text-sm text-text-primary dark:text-text-primary-dark">Approval steps</Text>
+        <Text className="mb-2 font-manrope text-sm text-text-secondary dark:text-text-secondary-dark">
+          Turn off the steps this VO doesn’t need. You can add people to a step later.
+        </Text>
+        {membersLoading ? (
+          <ActivityIndicator color={theme.accent} />
+        ) : (
+          <StepPlanner
+            plan={plan}
+            onChange={setPlan}
+            members={members}
+            me={me}
+            locked={mode === 'site' ? ['instructed'] : []}
+            canChooseAgreed={canChooseAgreed}
+          />
+        )}
+        {firstStepEmpty && !membersLoading && (
+          <Text className="mt-2 font-manrope text-sm text-text-secondary dark:text-text-secondary-dark">
+            Nobody is on the first step yet, so the VO will wait there until someone is added.
+          </Text>
+        )}
+
         <View className="mb-2 mt-5 flex-row items-center justify-between">
-          <Text className="font-manrope-semibold text-sm text-text-primary dark:text-text-primary-dark">Who to include</Text>
+          <Text className="font-manrope-semibold text-sm text-text-primary dark:text-text-primary-dark">Also include</Text>
           {others.length > 1 && (
             <Pressable accessibilityRole="button" onPress={toggleEveryone} hitSlop={8} className="min-h-11 justify-center active:opacity-70">
               <Text className="font-manrope-semibold text-sm text-accent dark:text-accent-dark">
@@ -362,11 +405,7 @@ export default function NewVariationOrder() {
           <>
             <PeoplePicker members={others} value={picks} onChange={setPicks} />
             <Text className="mt-2 font-manrope text-sm text-text-secondary dark:text-text-secondary-dark">
-              {approvers.length === 0
-                ? mode === 'scratch'
-                  ? 'Mark at least one owner or member as an approver.'
-                  : 'Approvers are optional here; include anyone who should see it.'
-                : `${approvers.length} ${approvers.length === 1 ? 'approver' : 'approvers'}, ${participants.length} more included. Others in the project will not see this VO.`}
+              People on a step are included automatically. Others in the project will not see this VO.
             </Text>
           </>
         )}
@@ -389,11 +428,9 @@ export default function NewVariationOrder() {
             <Text className="font-manrope-semibold text-base text-text-on-accent dark:text-text-on-accent-dark">
               {mode === 'site'
                 ? 'Record site instruction'
-                : approvers.length > 0
-                  ? `Send to ${approvers.length + participants.length} ${approvers.length + participants.length === 1 ? 'person' : 'people'}`
-                  : mode === 'instruction'
-                    ? 'Create VO'
-                    : 'Send for approval'}
+                : reach > 0
+                  ? `Send to ${reach} ${reach === 1 ? 'person' : 'people'}`
+                  : 'Create VO'}
             </Text>
           )}
         </Pressable>

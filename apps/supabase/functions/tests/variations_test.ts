@@ -4,7 +4,9 @@ import {
   canTransition,
   contractSum,
   currentAmount,
-  statusAfterEvent,
+  currentStep,
+  normaliseSteps,
+  stepState,
   transitionPairs,
   VO_CONTRACT_STATUSES,
   voCompletionExtensions,
@@ -42,15 +44,35 @@ Deno.test('VO transitions: the pair list has every allowed move once (mirrored i
   assertEquals(pairs.length, 29);
 });
 
-Deno.test('events move a VO along only when the move is allowed', () => {
-  assertEquals(statusAfterEvent('unconfirmed', 'oral_instruction_confirmed'), 'instructed');
-  assertEquals(statusAfterEvent('identified', 'instruction_issued'), 'instructed');
-  assertEquals(statusAfterEvent('instructed', 'variation_quotation_submitted'), 'quotation_submitted');
-  assertEquals(statusAfterEvent('quotation_submitted', 'variation_valuation_issued'), 'valuation_issued');
-  assertEquals(statusAfterEvent('valuation_issued', 'variation_objection_served'), 'disputed');
-  assertEquals(statusAfterEvent('agreed', 'variation_objection_served'), 'agreed', 'final states stay');
-  assertEquals(statusAfterEvent('valuation_issued', 'variation_quotation_submitted'), 'valuation_issued', 'never backwards');
-  assertEquals(statusAfterEvent('instructed', 'rfi_submitted'), 'instructed');
+Deno.test('steps: put in order, unknown dropped, agreed always last', () => {
+  assertEquals(normaliseSteps(['agreed', 'quotation_submitted']), ['quotation_submitted', 'agreed']);
+  assertEquals(normaliseSteps(['valuation_issued', 'instructed', 'valuation_issued']), ['instructed', 'valuation_issued', 'agreed']);
+  assertEquals(normaliseSteps([]), ['agreed']);
+});
+
+Deno.test('the current step is the next applicable step after the status', () => {
+  const all = normaliseSteps(['instructed', 'quotation_submitted', 'valuation_issued']);
+  assertEquals(currentStep('identified', all), 'instructed');
+  assertEquals(currentStep('unconfirmed', all), 'instructed');
+  assertEquals(currentStep('instructed', all), 'quotation_submitted');
+  assertEquals(currentStep('valuation_issued', all), 'agreed');
+  assertEquals(currentStep('identified', ['valuation_issued', 'agreed']), 'valuation_issued', 'skipped steps are passed over');
+  assertEquals(currentStep('disputed', all), 'agreed', 'a disputed VO can only still be agreed');
+  for (const s of ['agreed', 'rejected', 'withdrawn'] as const) assertEquals(currentStep(s, all), null, `${s} is final`);
+});
+
+Deno.test('step states on the progress line', () => {
+  const steps = normaliseSteps(['quotation_submitted', 'valuation_issued']);
+  assertEquals(stepState('instructed', 'quotation_submitted', steps, false), 'skipped');
+  assertEquals(stepState('quotation_submitted', 'quotation_submitted', steps, true), 'done');
+  assertEquals(stepState('valuation_issued', 'quotation_submitted', steps, false), 'current');
+  assertEquals(stepState('agreed', 'quotation_submitted', steps, false), 'upcoming');
+  assertEquals(stepState('agreed', 'agreed', steps, true), 'done');
+  // Off the main line, approvals tell how far it got.
+  assertEquals(stepState('quotation_submitted', 'rejected', steps, true), 'done');
+  assertEquals(stepState('valuation_issued', 'rejected', steps, false), 'stopped');
+  assertEquals(stepState('valuation_issued', 'disputed', steps, false), 'stopped');
+  assertEquals(stepState('agreed', 'disputed', steps, false), 'current');
 });
 
 const vo = (status: VoAmounts['status'], amounts: Partial<VoAmounts> = {}): VoAmounts => ({

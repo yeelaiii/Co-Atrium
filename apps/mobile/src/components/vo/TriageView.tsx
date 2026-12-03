@@ -6,10 +6,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { voBucket, voCode, formatSentAt, type VariationOrder } from '@/lib/variation-orders';
 import { useTheme } from '@/theme/use-theme';
 
-import { ApproveButton } from './ApproveButton';
-import { ApproverList, IncludedList } from './ApproverList';
+import { IncludedList } from './ApproverList';
+import { ContractStatusPill } from './ContractStatusPill';
 import { NoPhoto, PhotoViewer, VoPhoto } from './VoPhoto';
 import { StatusBadge } from './StatusBadge';
+import { StepAction } from './StepAction';
+import { VoProgress } from './VoProgress';
 import { VoIcon } from './icons';
 
 function Field({ label, value }: { label: string; value: string | null }) {
@@ -97,7 +99,8 @@ function TriageCard({ vo, me, width, onChanged, refreshing, onRefresh }: {
         <View className="flex-row items-center justify-between gap-3">
           <View className="flex-1 flex-row flex-wrap items-center gap-2">
             <Text className="font-manrope-bold text-sm text-text-secondary dark:text-text-secondary-dark">{voCode(vo)}</Text>
-            <StatusBadge bucket={bucket} />
+            <ContractStatusPill status={vo.contract.status} />
+            {bucket === 'yours' && <StatusBadge bucket="yours" />}
           </View>
           <ThreadButton vo={vo} />
         </View>
@@ -127,11 +130,12 @@ function TriageCard({ vo, me, width, onChanged, refreshing, onRefresh }: {
       </View>
 
       <View className="gap-4 rounded-card border border-border bg-surface p-4 dark:border-border-dark dark:bg-surface-dark">
-        <ApproverList vo={vo} me={me} />
+        <Text className="font-manrope-semibold text-xs text-text-secondary dark:text-text-secondary-dark">Progress</Text>
+        <VoProgress vo={vo} me={me} />
         <IncludedList vo={vo} me={me} />
       </View>
 
-      {bucket === 'yours' && <ApproveButton vo={vo} onApproved={onChanged} />}
+      <StepAction vo={vo} me={me} onDone={onChanged} />
 
       <PhotoViewer path={viewing} onClose={() => setViewing(null)} />
     </ScrollView>
@@ -156,7 +160,7 @@ export function TriageView({ variationOrders, me, initialVoId, loading, failed, 
   const [width, setWidth] = useState(0);
   const [index, setIndex] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
-  // Follow the VO being looked at, not its position: approving one moves it to another bucket.
+  // Follow the VO being looked at, not its position: approving a step can move it to another bucket.
   const currentId = useRef<string | undefined>(initialVoId);
 
   const refresh = async () => {

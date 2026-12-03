@@ -1,3 +1,4 @@
+import type { VoContractStatus, VoStep } from '@shared/contracts/variations.ts';
 import { useEffect, useRef } from 'react';
 
 import { useCachedQuery } from '@/lib/query-cache';
@@ -18,7 +19,10 @@ export type ThreadAttachment = {
 
 export type ThreadEntry = {
   id: string;
-  kind: 'comment' | 'approval';
+  /** comment, an approval of `step`, or a status change to `toStatus` (migration 0027). */
+  kind: 'comment' | 'approval' | 'status';
+  step: VoStep | null;
+  toStatus: VoContractStatus | null;
   authorId: string | null;
   authorName: string | null;
   body: string | null;
@@ -56,7 +60,7 @@ type ThreadData = { vo: VariationOrder | null; opening: ThreadAttachment[]; entr
 const EMPTY_ATTACHMENTS: ThreadAttachment[] = [];
 const EMPTY_ENTRIES: ThreadEntry[] = [];
 
-/** One VO, the media sent with it, and its thread (comments and approval log lines), kept live. */
+/** One VO, the media sent with it, and its thread (comments, approval and status lines), kept live. */
 export function useVoThread(voId: string) {
   const { data, loading, reload } = useCachedQuery<ThreadData>(
     `vo:${voId}:thread`,
@@ -66,7 +70,7 @@ export function useVoThread(voId: string) {
         supabase.from('variation_order_attachments').select(ATTACHMENT_SELECT).eq('variation_order_id', voId).is('comment_id', null),
         supabase
           .from('variation_order_comments')
-          .select(`id, kind, author_id, body, created_at, author:profiles!author_id(display_name), variation_order_attachments(${ATTACHMENT_SELECT})`)
+          .select(`id, kind, step, to_status, author_id, body, created_at, author:profiles!author_id(display_name), variation_order_attachments(${ATTACHMENT_SELECT})`)
           .eq('variation_order_id', voId)
           .order('created_at', { ascending: true }),
       ]);
@@ -77,7 +81,9 @@ export function useVoThread(voId: string) {
         opening: mapAttachments((mediaRes.data ?? []) as AttachmentRow[]),
         entries: ((commentsRes.data ?? []) as unknown as {
           id: string;
-          kind: 'comment' | 'approval';
+          kind: ThreadEntry['kind'];
+          step: VoStep | null;
+          to_status: VoContractStatus | null;
           author_id: string | null;
           body: string | null;
           created_at: string;
@@ -86,6 +92,8 @@ export function useVoThread(voId: string) {
         }[]).map((c) => ({
           id: c.id,
           kind: c.kind,
+          step: c.step,
+          toStatus: c.to_status,
           authorId: c.author_id,
           authorName: c.author?.display_name ?? null,
           body: c.body,
@@ -112,7 +120,7 @@ export function useVoThread(voId: string) {
     const channel = supabase
       .channel(channelName(`vo-thread:${voId}`))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'variation_order_comments', filter: `variation_order_id=eq.${voId}` }, later)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'variation_order_approvers', filter: `variation_order_id=eq.${voId}` }, later)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'variation_order_step_approvers', filter: `variation_order_id=eq.${voId}` }, later)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'variation_orders', filter: `id=eq.${voId}` }, later)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'variation_order_participants', filter: `variation_order_id=eq.${voId}` }, later)
       .subscribe();

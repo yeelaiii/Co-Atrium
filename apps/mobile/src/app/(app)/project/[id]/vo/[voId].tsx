@@ -1,3 +1,4 @@
+import { VO_STATUS_LABEL, VO_STEP_LABEL, type VoStep } from '@shared/contracts/variations.ts';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import {
@@ -15,23 +16,27 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ApproveButton } from '@/components/vo/ApproveButton';
-import { ApproverList, IncludedList } from '@/components/vo/ApproverList';
+import { IncludedList } from '@/components/vo/ApproverList';
 import { MAX_ATTACHMENTS, PendingAttachments, RecordButton, usePhotoSource, useVoiceRecorder } from '@/components/vo/capture';
 import { VoIcon } from '@/components/vo/icons';
-import { PeoplePicker, type Picks } from '@/components/vo/PeoplePicker';
+import { PeoplePicker } from '@/components/vo/PeoplePicker';
 import { StatusBadge, useStatusColor } from '@/components/vo/StatusBadge';
+import { StepAction } from '@/components/vo/StepAction';
+import { StepPeopleSheet } from '@/components/vo/StepPeopleSheet';
+import { VoProgress } from '@/components/vo/VoProgress';
 import { ContractStatusPill } from '@/components/vo/ContractStatusPill';
 import { VoiceNote } from '@/components/vo/VoiceNote';
 import { PhotoStrip } from '@/components/vo/VoPhoto';
-import { useMyRole } from '@/hooks/use-my-role';
+import { useMyMembership } from '@/hooks/use-my-role';
 import { useProjectMembers } from '@/hooks/use-project-members';
 import { useVoThread, type ThreadAttachment, type ThreadEntry } from '@/hooks/use-vo-thread';
 import { supabase } from '@/lib/supabase';
+import { isConfirmingRole } from '@/lib/projects';
 import {
-  approvalProgress,
+  approversOf,
   cleanMultiline,
   formatSentAt,
+  progressText,
   uploadAttachments,
   voBucket,
   voCode,
@@ -39,14 +44,11 @@ import {
   type LocalAttachment,
   type VariationOrder,
 } from '@/lib/variation-orders';
-import { formatMoney, VO_STATUS_LABEL, voCurrentAmount } from '@/lib/vo-contract';
+import { formatMoney, voCurrentAmount } from '@/lib/vo-contract';
 import { useAuth } from '@/providers/AuthProvider';
 import { useTheme } from '@/theme/use-theme';
 
-type Item =
-  | { type: 'opening'; key: string }
-  | { type: 'entry'; key: string; entry: ThreadEntry }
-  | { type: 'completed'; key: string; at: string };
+type Item = { type: 'opening'; key: string } | { type: 'entry'; key: string; entry: ThreadEntry };
 
 function Media({ attachments }: { attachments: ThreadAttachment[] }) {
   const photos = attachments.filter((a) => a.kind === 'photo').map((a) => a.path);
@@ -100,13 +102,14 @@ function Comment({ entry, mine }: { entry: ThreadEntry; mine: boolean }) {
   );
 }
 
-/** System line in the thread: "<name> approved this VO", or the VO being completed. */
-function LogLine({ text, at, accent = false }: { text: string; at: string; accent?: boolean }) {
+/** System line in the thread: an approval or a status change. */
+function LogLine({ text, at, accent = false, icon = 'check' }: { text: string; at: string; accent?: boolean; icon?: 'check' | 'close' | 'alert' }) {
   const green = useStatusColor('completed');
+  const theme = useTheme();
   return (
     <View accessible accessibilityLabel={`${text}, ${formatSentAt(at)}`} className="flex-row items-center justify-center gap-2 px-4 py-1">
       {accent && <View className="h-4 w-1 rounded-full bg-accent dark:bg-accent-dark" />}
-      <VoIcon name="check" color={green} size={16} strokeWidth={2.4} />
+      <VoIcon name={icon} color={icon === 'check' ? green : theme.textSecondary} size={16} strokeWidth={2.4} />
       <Text className="shrink font-manrope-semibold text-sm text-text-primary dark:text-text-primary-dark">{text}</Text>
       <Text className="font-manrope text-xs text-text-secondary dark:text-text-secondary-dark">{formatSentAt(at)}</Text>
     </View>
@@ -117,35 +120,24 @@ function AddPeopleSheet({ vo, projectId, visible, onClose, onAdded }: { vo: Vari
   const insets = useSafeAreaInsets();
   const theme = useTheme();
   const { members } = useProjectMembers(projectId);
-  const [picks, setPicks] = useState<Picks>(new Map());
+  const [picks, setPicks] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
 
-  const existing = useMemo<Picks>(() => {
-    const map: Picks = new Map(vo.participants.map((p) => [p.userId, 'included' as const]));
-    vo.approvers.forEach((a) => a.userId && map.set(a.userId, 'approver'));
-    return map;
-  }, [vo]);
+  const existing = useMemo(() => new Set(vo.participants.map((p) => p.userId)), [vo]);
   const candidates = members.filter((m) => m.user_id !== vo.sentById);
-  // Only what changed: new people, and existing people newly asked to approve.
-  const changes = [...picks].filter(([uid, pick]) => existing.get(uid) !== pick && !(pick === 'included' && existing.has(uid)));
-  const newApprovers = changes.filter(([, pick]) => pick === 'approver').map(([uid]) => uid);
-  const newIncluded = changes.filter(([, pick]) => pick === 'included').map(([uid]) => uid);
+  const changes = [...picks].filter((uid) => !existing.has(uid));
 
   const close = () => {
-    setPicks(new Map());
+    setPicks(new Set());
     onClose();
   };
 
   const add = async () => {
     setBusy(true);
-    const results = await Promise.all([
-      newIncluded.length ? supabase.rpc('add_variation_order_participants', { vid: vo.id, participants: newIncluded }) : null,
-      newApprovers.length ? supabase.rpc('add_variation_order_approvers', { vid: vo.id, approvers: newApprovers }) : null,
-    ]);
+    const { error } = await supabase.rpc('add_variation_order_participants', { vid: vo.id, participants: changes });
     setBusy(false);
-    const failed = results.find((r) => r?.error);
     onAdded();
-    if (failed?.error) return Alert.alert('Could not add everyone', voErrorMessage(failed.error));
+    if (error) return Alert.alert('Could not add everyone', voErrorMessage(error));
     close();
   };
 
@@ -158,10 +150,10 @@ function AddPeopleSheet({ vo, projectId, visible, onClose, onAdded }: { vo: Vari
           style={{ paddingBottom: insets.bottom + 12 }}>
           <Text className="px-6 pb-1 pt-5 font-manrope-bold text-lg text-text-primary dark:text-text-primary-dark">Add people</Text>
           <Text className="px-6 pb-3 font-manrope text-sm text-text-secondary dark:text-text-secondary-dark">
-            They will see the whole thread, including earlier messages, and get a notification.
+            They will see the whole thread, including earlier messages, and get a notification. To ask someone to approve, add them to a step under Progress.
           </Text>
           <ScrollView contentContainerClassName="px-4">
-            <PeoplePicker members={candidates} value={picks} onChange={setPicks} existing={existing} allowApprovers={vo.status === 'pending'} />
+            <PeoplePicker members={candidates} value={picks} onChange={setPicks} existing={existing} />
           </ScrollView>
           <View className="px-6 pt-3">
             <Pressable
@@ -271,23 +263,38 @@ export default function VariationOrderThread() {
   const theme = useTheme();
   const { session } = useAuth();
   const me = session?.user.id;
-  const { role, canWrite } = useMyRole(id);
+  const { membership } = useMyMembership(id);
+  const role = membership?.role ?? null;
+  const canWrite = role === 'owner' || role === 'member';
+  const canConfirm = canWrite && isConfirmingRole(membership?.job_role);
+  const { members } = useProjectMembers(id);
   const { vo, opening, entries, loading, failed, reload } = useVoThread(voId);
-  const [showApprovers, setShowApprovers] = useState(false);
+  const [showProgress, setShowProgress] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [stepToAdd, setStepToAdd] = useState<VoStep | null>(null);
+  const [addingToStep, setAddingToStep] = useState(false);
   const listRef = useRef<FlatList<Item>>(null);
 
   const items = useMemo<Item[]>(() => {
     if (!vo) return [];
-    const list: Item[] = [{ type: 'opening', key: 'opening' }, ...entries.map((entry) => ({ type: 'entry' as const, key: entry.id, entry }))];
-    if (vo.approvedAt) list.push({ type: 'completed', key: 'completed', at: vo.approvedAt });
-    return list;
+    return [{ type: 'opening', key: 'opening' }, ...entries.map((entry) => ({ type: 'entry' as const, key: entry.id, entry }))];
   }, [vo, entries]);
 
   const bucket = vo ? voBucket(vo, me) : 'pending';
-  // Sender (owner/member) or a project owner who can see it; approvers only while pending.
+  // Sender (owner/member) or a project owner who can see it.
   const canAddPeople = !!vo && (role === 'owner' || (canWrite && vo.sentById === me));
-  const progress = vo ? approvalProgress(vo) : { done: 0, total: 0 };
+  // Choosing who agrees also needs a project owner or confirming role (migration 0027).
+  const canAddToStep = (step: VoStep) => canAddPeople || (step === 'agreed' && canConfirm);
+
+  const addToStep = async (picked: string[]) => {
+    if (!vo || !stepToAdd || picked.length === 0) return setStepToAdd(null);
+    setAddingToStep(true);
+    const { error } = await supabase.rpc('add_variation_step_approvers', { vid: vo.id, step: stepToAdd, approvers: picked });
+    setAddingToStep(false);
+    if (error) return Alert.alert('Could not add them', voErrorMessage(error));
+    setStepToAdd(null);
+    reload();
+  };
 
   return (
     <KeyboardAvoidingView
@@ -307,47 +314,45 @@ export default function VariationOrderThread() {
           <>
             <View className="flex-row flex-wrap items-center gap-2">
               <Text className="font-manrope-bold text-sm text-text-secondary dark:text-text-secondary-dark">{voCode(vo)} · Thread</Text>
-              <StatusBadge bucket={bucket} />
+              <ContractStatusPill status={vo.contract.status} />
+              {bucket === 'yours' && <StatusBadge bucket="yours" />}
             </View>
             <Text accessibilityRole="header" numberOfLines={2} className="font-manrope-bold text-xl text-text-primary dark:text-text-primary-dark">
               {vo.name}
             </Text>
             <Pressable
               accessibilityRole="button"
-              accessibilityState={{ expanded: showApprovers }}
-              accessibilityLabel={`Approvals, ${progress.done} of ${progress.total}. Shared with ${vo.participants.length} people. ${showApprovers ? 'Hide' : 'Show'} people`}
-              onPress={() => setShowApprovers((s) => !s)}
+              accessibilityState={{ expanded: showProgress }}
+              accessibilityLabel={`Progress: ${progressText(vo)}. Shared with ${vo.participants.length} people. ${showProgress ? 'Hide' : 'Show'}`}
+              onPress={() => setShowProgress((s) => !s)}
               className="min-h-11 flex-row items-center justify-between active:opacity-70">
-              <Text className="font-manrope-semibold text-sm text-text-primary dark:text-text-primary-dark">
-                {progress.total === 0 ? 'No approvers yet' : `Approvals · ${progress.done} of ${progress.total}`}
+              <Text numberOfLines={1} className="shrink font-manrope-semibold text-sm text-text-primary dark:text-text-primary-dark">
+                {progressText(vo)}
                 <Text className="font-manrope text-text-secondary dark:text-text-secondary-dark"> · Shared with {vo.participants.length}</Text>
               </Text>
-              <Text className="font-manrope-semibold text-sm text-accent dark:text-accent-dark">{showApprovers ? 'Hide' : 'Show'}</Text>
+              <Text className="font-manrope-semibold text-sm text-accent dark:text-accent-dark">{showProgress ? 'Hide' : 'Show'}</Text>
             </Pressable>
-            {showApprovers && (
-              <View className="gap-3">
-                <ApproverList vo={vo} me={me} />
+            {showProgress && (
+              <ScrollView style={{ maxHeight: 360 }} contentContainerClassName="gap-4 pb-1" nestedScrollEnabled>
+                <VoProgress vo={vo} me={me} canAdd={canAddToStep} onAdd={setStepToAdd} />
                 <IncludedList vo={vo} me={me} />
                 {canAddPeople && (
                   <Pressable accessibilityRole="button" onPress={() => setAdding(true)} className="min-h-11 flex-row items-center gap-1.5 self-start active:opacity-70">
                     <VoIcon name="plus" color={theme.accent} size={18} strokeWidth={2.4} />
-                    <Text className="font-manrope-semibold text-sm text-accent dark:text-accent-dark">Add people</Text>
+                    <Text className="font-manrope-semibold text-sm text-accent dark:text-accent-dark">Include more people</Text>
                   </Pressable>
                 )}
-              </View>
+              </ScrollView>
             )}
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Contract: ${VO_STATUS_LABEL[vo.contract.status]}, ${formatMoney(voCurrentAmount(vo))}. Open`}
+              accessibilityLabel={`Contract: ${formatMoney(voCurrentAmount(vo))}. Open`}
               onPress={() => router.push({ pathname: '/project/[id]/vo/contract/[voId]', params: { id, voId } })}
               className="min-h-11 flex-row items-center justify-between gap-2 active:opacity-70">
-              <View className="flex-row flex-wrap items-center gap-2">
-                <ContractStatusPill status={vo.contract.status} />
-                <Text className="font-manrope-semibold text-sm text-text-primary dark:text-text-primary-dark">{formatMoney(voCurrentAmount(vo))}</Text>
-              </View>
+              <Text className="font-manrope-semibold text-sm text-text-primary dark:text-text-primary-dark">{formatMoney(voCurrentAmount(vo))}</Text>
               <Text className="font-manrope-semibold text-sm text-accent dark:text-accent-dark">Contract ›</Text>
             </Pressable>
-            {bucket === 'yours' && <ApproveButton vo={vo} onApproved={reload} />}
+            <StepAction vo={vo} me={me} onDone={reload} />
           </>
         )}
       </View>
@@ -369,11 +374,18 @@ export default function VariationOrderThread() {
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
           renderItem={({ item }) => {
             if (item.type === 'opening') return <OpeningPost vo={vo} media={opening} />;
-            if (item.type === 'completed') return <LogLine text="All approvers have approved. VO completed." at={item.at} accent />;
             const { entry } = item;
-            if (entry.kind === 'approval') {
-              const who = entry.authorId === me ? 'You' : (entry.authorName ?? 'A former member');
-              return <LogLine text={`${who} approved this VO`} at={entry.createdAt} />;
+            const who = entry.authorId === me ? 'You' : (entry.authorName ?? 'A former member');
+            if (entry.kind === 'approval' && entry.step) {
+              return <LogLine text={`${who} approved the ${VO_STEP_LABEL[entry.step].toLowerCase()}`} at={entry.createdAt} />;
+            }
+            if (entry.kind === 'status' && entry.toStatus) {
+              const s = entry.toStatus;
+              if (s === 'agreed') return <LogLine text="VO agreed" at={entry.createdAt} accent />;
+              if (s === 'rejected') return <LogLine text={`${who} rejected this VO`} at={entry.createdAt} icon="close" />;
+              if (s === 'withdrawn') return <LogLine text={`${who} withdrew this VO`} at={entry.createdAt} icon="close" />;
+              if (s === 'disputed') return <LogLine text="VO disputed" at={entry.createdAt} icon="alert" />;
+              return <LogLine text={`Moved to ${VO_STATUS_LABEL[s]}`} at={entry.createdAt} />;
             }
             return <Comment entry={entry} mine={entry.authorId === me} />;
           }}
@@ -391,6 +403,17 @@ export default function VariationOrderThread() {
       ) : null}
 
       {vo && <AddPeopleSheet vo={vo} projectId={id} visible={adding} onClose={() => setAdding(false)} onAdded={reload} />}
+      {vo && (
+        <StepPeopleSheet
+          step={stepToAdd}
+          members={members}
+          senderId={vo.sentById ?? undefined}
+          existing={stepToAdd ? approversOf(vo, stepToAdd).flatMap((a) => (a.userId ? [a.userId] : [])) : []}
+          busy={addingToStep}
+          onClose={() => setStepToAdd(null)}
+          onDone={addToStep}
+        />
+      )}
     </KeyboardAvoidingView>
   );
 }

@@ -137,7 +137,7 @@ export default function UpdateVoContract() {
   const dayOk = (v: string) => v.trim() === '' || /^\d{1,4}$/.test(v.trim());
   const amountOk = (v: string) => !Number.isNaN(parseAmount(v));
 
-  const title = ev ? ev.title : action === 'agree' ? 'Mark agreed' : action === 'status' && to ? `Mark ${VO_STATUS_LABEL[to].toLowerCase()}` : 'Amounts and time';
+  const title = ev ? ev.title : action === 'agree' ? 'Agree' : action === 'status' && to ? `Mark ${VO_STATUS_LABEL[to].toLowerCase()}` : 'Amounts and time';
 
   const valid = (() => {
     if (!vo) return false;
@@ -177,7 +177,8 @@ export default function UpdateVoContract() {
       } else {
         let patch: Record<string, unknown> = {};
         if (action === 'agree') {
-          patch = { contract_status: 'agreed', agreed_amount: parseAmount(agreed), time_impact_days_agreed: intOrNull(timeAgreed) };
+          // Records the agreement and the caller's approval of the agreed step together.
+          patch = { agreed_amount: parseAmount(agreed), time_impact_days_agreed: intOrNull(timeAgreed) };
         } else if (action === 'status' && to) {
           patch = { contract_status: to };
         } else {
@@ -201,7 +202,13 @@ export default function UpdateVoContract() {
             return;
           }
         }
-        const { error: e } = await supabase.rpc('update_variation_contract', { vid: vo.id, patch, source_event: null, note: notes.trim() || null });
+        const { error: e } = await supabase.rpc('update_variation_contract', {
+          vid: vo.id,
+          patch,
+          source_event: null,
+          note: notes.trim() || null,
+          approve: action === 'agree',
+        });
         if (e) throw e;
         if ('time_impact_days_claimed' in patch || 'time_impact_days_agreed' in patch || action === 'agree' || to === 'withdrawn') {
           requestRecalculation(id);
@@ -273,7 +280,10 @@ export default function UpdateVoContract() {
 
         {ev && (
           <>
-            <Text className="font-manrope text-sm text-text-secondary dark:text-text-secondary-dark">{ev.help}</Text>
+            <Text className="font-manrope text-sm text-text-secondary dark:text-text-secondary-dark">
+              {ev.help}
+              {action !== 'objection' ? ' If you are on this step of the VO, saving it counts as your approval.' : ''}
+            </Text>
             {related && (
               <Text className="mt-2 font-manrope text-sm text-text-secondary dark:text-text-secondary-dark">
                 Answers {related.reference ?? EVENT_TYPE_INFO[related.event_type].label} of {formatShortDate(toSgt(new Date(related.sent_at)).date, true)}.
@@ -311,7 +321,7 @@ export default function UpdateVoContract() {
         {action === 'agree' && (
           <>
             <Text className="font-manrope text-sm text-text-secondary dark:text-text-secondary-dark">
-              The agreed amount goes into the revised contract sum{c?.isOmission ? ' as an omission (deducted)' : ''}. Agreed time moves the completion date and the deadlines that depend on it. Agreed is final.
+              Saving records what was agreed and your approval. The VO is agreed once everyone on the agreement step has approved; then the amount goes into the revised contract sum{c?.isOmission ? ' as an omission (deducted)' : ''}, and agreed time moves the completion date and the deadlines that depend on it. Agreed is final.
             </Text>
             <Field label={`Agreed amount (${currency})`} value={agreed} onChange={setAgreed} numeric optional={false} placeholder="0 for a time-only variation" />
             {c && (
@@ -370,7 +380,7 @@ export default function UpdateVoContract() {
 
         <ErrorText message={error} />
         <View className="mt-6">
-          <PrimaryButton label={ev ? 'Save event' : 'Save'} onPress={save} disabled={!valid} busy={saving} />
+          <PrimaryButton label={ev ? 'Save event' : action === 'agree' ? 'Save and agree' : 'Save'} onPress={save} disabled={!valid} busy={saving} />
         </View>
       </ScrollView>
       <OptionSheet visible={!!sheet} title={sheetProps.title} options={sheetProps.options} selected={sheetProps.selected} onSelect={onPick} onClose={() => setSheet(null)} />
