@@ -82,6 +82,16 @@ export function voNotificationData(response: Notifications.NotificationResponse 
   return data as VoNotificationData;
 }
 
+export type RequestNotificationData = { type: 'request_response_needed' | 'request_shared' | 'request_answered'; projectId: string; requestId: string };
+
+/** RFIs / RFAs (migration 0030): asked to answer, included, or yours was answered. */
+export function requestNotificationData(response: Notifications.NotificationResponse | null | undefined): RequestNotificationData | null {
+  const data = response?.notification.request.content.data as Partial<RequestNotificationData> | undefined;
+  if (!data || typeof data.projectId !== 'string' || typeof data.requestId !== 'string') return null;
+  if (data.type !== 'request_response_needed' && data.type !== 'request_shared' && data.type !== 'request_answered') return null;
+  return data as RequestNotificationData;
+}
+
 export type ObligationNotificationData = { type: 'obligation_reminder'; projectId: string; obligationId: string };
 
 /** Deadline reminders (sent by the send-reminders Edge Function). */

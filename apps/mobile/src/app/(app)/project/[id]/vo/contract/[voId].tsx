@@ -52,7 +52,7 @@ export default function VoContractScreen() {
   const insets = useSafeAreaInsets();
   const theme = useTheme();
   const contract = useContract(id);
-  const { vo, events, history, obligations, paymentClaims, loading, failed, reload } = useVoContract(voId);
+  const { vo, events, history, obligations, paymentClaims, origin, loading, failed, reload } = useVoContract(voId);
   const { session } = useAuth();
   const me = session?.user.id;
   const isOwner = useMyMembership(id).membership?.role === 'owner';
@@ -155,6 +155,17 @@ export default function VoContractScreen() {
         </View>
       )}
 
+      {c.status === 'identified' && (c.originEventId || c.source === 'rfi_response' || c.source === 'rfa_response') && (
+        <View className={`${cardClass} mt-4 flex-row gap-3 border-amber-700 p-4 dark:border-amber-300`}>
+          <Text className="flex-1 font-manrope text-sm text-text-primary dark:text-text-primary-dark">
+            {c.source === 'rfa_response' || origin?.event_type.startsWith('rfa')
+              ? 'Approving an RFA is not an instruction to vary.'
+              : 'An RFI response is not an instruction to vary.'}{' '}
+            Get the instruction issued and log it to move this VO to Instructed.
+          </Text>
+        </View>
+      )}
+
       {staff && (
         <View className="mt-5">
           <StepAction vo={vo} me={me} onDone={reload} />
@@ -174,6 +185,10 @@ export default function VoContractScreen() {
         <Row label="Time claimed" value={daysText(c.timeClaimed)} />
         <Row label="Time agreed" value={daysText(c.timeAgreed)} />
         <Row label="Source" value={c.source ? VO_SOURCE_LABEL[c.source] : '—'} />
+        <Row
+          label="Came from"
+          value={origin ? `${origin.reference ? `${origin.reference} · ` : ''}${eventLabel(origin.event_type)} · ${when(origin.sent_at)}` : c.originEventId ? 'An RFI or RFA' : '—'}
+        />
         <Row label="Instructed by" value={c.instructingParty ? PARTY_LABEL[c.instructingParty] : '—'} />
         <Row label="Instruction" value={c.instructionReference ?? '—'} last />
       </View>

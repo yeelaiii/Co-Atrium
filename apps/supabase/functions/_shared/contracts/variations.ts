@@ -30,7 +30,14 @@ export const VO_STATUS_LABEL: Record<VoContractStatus, string> = {
   withdrawn: 'Withdrawn',
 };
 
-export const VO_SOURCES = ['written_instruction', 'oral_instruction_confirmed', 'contractor_proposal', 'client_request'] as const;
+export const VO_SOURCES = [
+  'written_instruction',
+  'oral_instruction_confirmed',
+  'contractor_proposal',
+  'client_request',
+  'rfi_response',
+  'rfa_response',
+] as const;
 export type VoSource = (typeof VO_SOURCES)[number];
 
 export const VO_SOURCE_LABEL: Record<VoSource, string> = {
@@ -38,7 +45,21 @@ export const VO_SOURCE_LABEL: Record<VoSource, string> = {
   oral_instruction_confirmed: 'Oral instruction, confirmed',
   contractor_proposal: 'Contractor proposal',
   client_request: 'Client request',
+  rfi_response: 'RFI response',
+  rfa_response: 'RFA approval',
 };
+
+/**
+ * Events a VO can come from (variation_orders.origin_event_id, migration 0029). Linking one does
+ * not move the VO: a response or an approval is not an instruction to vary.
+ */
+export const VO_ORIGIN_EVENT_TYPES = ['rfi_submitted', 'rfi_responded', 'rfa_submitted', 'rfa_responded'] as const satisfies readonly EventType[];
+export type VoOriginEventType = (typeof VO_ORIGIN_EVENT_TYPES)[number];
+
+export const isVoOriginEvent = (t: string): t is VoOriginEventType => (VO_ORIGIN_EVENT_TYPES as readonly string[]).includes(t);
+
+/** The source a VO gets from its origin event when it has none. */
+export const sourceForOrigin = (t: VoOriginEventType): VoSource => (t.startsWith('rfi') ? 'rfi_response' : 'rfa_response');
 
 /** The main line. A VO may skip forward (e.g. no quotation required: instructed -> valuation_issued). */
 const MAIN: VoContractStatus[] = ['identified', 'instructed', 'quotation_submitted', 'valuation_issued', 'agreed'];

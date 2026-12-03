@@ -6,14 +6,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DeadlinesPanel } from '@/components/deadlines/DeadlinesPanel';
 import { MembersPanel } from '@/components/project/MembersPanel';
 import { ProjectSummary } from '@/components/project/ProjectSummary';
-import { VariationOrdersPanel } from '@/components/vo/VariationOrdersPanel';
+import { ItemsPanel } from '@/components/items/ItemsPanel';
 import { useMyRole } from '@/hooks/use-my-role';
 import { useProject } from '@/hooks/use-project';
+import { useRequests } from '@/hooks/use-requests';
 import { useVariationOrders } from '@/hooks/use-variation-orders';
 import { supabase } from '@/lib/supabase';
 
 const TABS = [
-  { key: 'vos', label: 'VOs', a11y: 'Variation orders' },
+  { key: 'vos', label: 'Items', a11y: 'Items: variation orders, RFIs and RFAs' },
   { key: 'deadlines', label: 'Deadlines', a11y: 'Deadlines' },
   { key: 'members', label: 'Members', a11y: 'Members' },
 ] as const;
@@ -22,26 +23,31 @@ type TabKey = (typeof TABS)[number]['key'];
 const isTab = (value: string | undefined): value is TabKey => TABS.some((t) => t.key === value);
 
 export default function ProjectScreen() {
-  // `vo` opens that VO on top of the variation orders tab (push notifications, a newly sent VO).
-  const { id, tab: initialTab, vo } = useLocalSearchParams<{ id: string; tab?: string; vo?: string }>();
+  // `vo` / `request` open that VO or RFI / RFA on top of the Items tab (push notifications, a newly sent one).
+  const { id, tab: initialTab, vo, request } = useLocalSearchParams<{ id: string; tab?: string; vo?: string; request?: string }>();
   const insets = useSafeAreaInsets();
   const { project, failed } = useProject(id);
   const variationOrders = useVariationOrders(id);
+  const requests = useRequests(id);
   const { canWrite } = useMyRole(id);
   const [tab, setTab] = useState<TabKey>(isTab(initialTab) ? initialTab : 'vos');
-  const awaiting = variationOrders.awaitingMe;
+  const awaiting = variationOrders.awaitingMe + requests.awaitingMe;
   const overdue = useOverdueCount(id);
 
-  // A notification for another VO can arrive while this project is already open: back on the VOs tab.
-  const [seenVo, setSeenVo] = useState(vo);
-  if (vo !== seenVo) {
-    setSeenVo(vo);
-    if (vo) setTab('vos');
+  // A notification for another item can arrive while this project is already open: back on the Items tab.
+  const [seen, setSeen] = useState(`${vo ?? ''}|${request ?? ''}`);
+  if (`${vo ?? ''}|${request ?? ''}` !== seen) {
+    setSeen(`${vo ?? ''}|${request ?? ''}`);
+    if (vo || request) setTab('vos');
   }
   useEffect(() => {
     if (!vo) return;
     router.push({ pathname: '/project/[id]/vo/view/[voId]', params: { id, voId: vo } });
   }, [id, vo]);
+  useEffect(() => {
+    if (!request) return;
+    router.push({ pathname: '/project/[id]/request/[requestId]', params: { id, requestId: request } });
+  }, [id, request]);
 
   return (
     <View className="flex-1 bg-background dark:bg-background-dark" style={{ paddingTop: insets.top }}>
@@ -73,7 +79,7 @@ export default function ProjectScreen() {
         {TABS.map(({ key, label, a11y }) => {
           const selected = tab === key;
           const badge = key === 'vos' && awaiting > 0 ? awaiting : key === 'deadlines' && overdue > 0 ? overdue : null;
-          const badgeA11y = key === 'vos' ? 'waiting for your approval' : 'overdue';
+          const badgeA11y = key === 'vos' ? 'waiting on you' : 'overdue';
           return (
             <Pressable
               key={key}
@@ -106,7 +112,7 @@ export default function ProjectScreen() {
       </View>
 
       {tab === 'vos' ? (
-        <VariationOrdersPanel projectId={id} data={variationOrders} canCreate={canWrite} />
+        <ItemsPanel projectId={id} vos={variationOrders} requests={requests} canCreate={canWrite} />
       ) : tab === 'deadlines' ? (
         <DeadlinesPanel projectId={id} />
       ) : (

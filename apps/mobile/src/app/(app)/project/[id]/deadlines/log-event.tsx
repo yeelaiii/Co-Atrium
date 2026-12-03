@@ -1,4 +1,5 @@
 import { EVENT_TYPE_INFO, EVENT_TYPES, type EventType } from '@shared/contracts/eventTypes.ts';
+import { isVoOriginEvent } from '@shared/contracts/variations.ts';
 import { computeServedAt, formatShortDate, toSgt } from '@shared/deadlines/index.ts';
 import type { Party } from '@shared/deadlines/rules.ts';
 import * as DocumentPicker from 'expo-document-picker';
@@ -37,6 +38,11 @@ const NONE = 'None';
 type SheetKind = 'type' | 'raised' | 'addressed' | 'related' | null;
 
 /** Log event: type, reference, when, who, optional link to the request it answers, files. */
+// RFIs and RFAs are raised and answered as records (New on the Items tab, migration 0030), so
+// they are not offered here. A `type` param can still log a response to an RFI / RFA logged
+// before they were records.
+const PICKABLE_TYPES = EVENT_TYPES.filter((t) => !isVoOriginEvent(t));
+
 export default function LogEvent() {
   const { id, type: initialType, related: initialRelated, vo } = useLocalSearchParams<{
     id: string;
@@ -155,7 +161,7 @@ export default function LogEvent() {
     }
   };
 
-  const typeLabels = EVENT_TYPES.map((t) => EVENT_TYPE_INFO[t].label);
+  const typeLabels = PICKABLE_TYPES.map((t) => EVENT_TYPE_INFO[t].label);
   const partyLabels = [...PARTIES.map((p) => PARTY_LABEL[p]), NONE];
   const sheetProps =
     sheet === 'type'
@@ -168,7 +174,7 @@ export default function LogEvent() {
     const kind = sheet;
     setSheet(null);
     if (kind === 'type') {
-      const t = EVENT_TYPES.find((x) => EVENT_TYPE_INFO[x].label === option) ?? null;
+      const t = PICKABLE_TYPES.find((x) => EVENT_TYPE_INFO[x].label === option) ?? null;
       setType(t);
       setRelatedId(null);
       if (t && !reference && EVENT_TYPE_INFO[t].refPrefix) setReference(`${EVENT_TYPE_INFO[t].refPrefix}-`);

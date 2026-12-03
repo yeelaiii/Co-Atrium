@@ -3,7 +3,7 @@ import { Text, View, useColorScheme } from 'react-native';
 
 import { VoIcon, type VoIconName } from './icons';
 
-type Tone = 'amber' | 'blue' | 'green' | 'red' | 'neutral';
+export type Tone = 'amber' | 'blue' | 'green' | 'red' | 'neutral';
 
 const TONE: Record<Tone, { light: string; dark: string; border: string; text: string }> = {
   amber: { light: '#B45309', dark: '#FCD34D', border: 'border-amber-700 dark:border-amber-300', text: 'text-amber-700 dark:text-amber-300' },
@@ -27,13 +27,18 @@ const STATUS: Record<VoContractStatus, { icon: VoIconName; tone: Tone }> = {
 };
 
 export function ContractStatusPill({ status }: { status: VoContractStatus }) {
-  const dark = useColorScheme() === 'dark';
   const s = STATUS[status];
-  const t = TONE[s.tone];
+  return <StatusPill icon={s.icon} tone={s.tone} label={VO_STATUS_LABEL[status]} />;
+}
+
+/** Outlined pill: icon + label in one tone (also used for RFI / RFA statuses). */
+export function StatusPill({ icon, tone, label }: { icon: VoIconName; tone: Tone; label: string }) {
+  const dark = useColorScheme() === 'dark';
+  const t = TONE[tone];
   return (
     <View className={`flex-row items-center gap-1 self-start rounded-full border px-2.5 py-1 ${t.border}`}>
-      <VoIcon name={s.icon} color={dark ? t.dark : t.light} size={14} strokeWidth={2.2} />
-      <Text className={`font-manrope-semibold text-xs ${t.text}`}>{VO_STATUS_LABEL[status]}</Text>
+      <VoIcon name={icon} color={dark ? t.dark : t.light} size={14} strokeWidth={2.2} />
+      <Text className={`font-manrope-semibold text-xs ${t.text}`}>{label}</Text>
     </View>
   );
 }

@@ -13,6 +13,8 @@ type VoContractData = {
   history: VoHistoryEntry[];
   obligations: Obligation[];
   paymentClaims: ProjectEvent[];
+  /** The RFI / RFA the VO came from; null for guests (RLS) or when there is none. */
+  origin: ProjectEvent | null;
   failed: boolean;
 };
 const EMPTY_EVENTS: ProjectEvent[] = [];
@@ -23,13 +25,13 @@ const EMPTY_OBLIGATIONS: Obligation[] = [];
  * One VO's contractual side: the VO, events logged against it (timeline), the history of its
  * status and amounts, its deadlines and the payment claims it was included in. Kept live.
  * Events, deadlines and payment claims are only readable by owners/members (RLS); guests see
- * the amounts and history only.
+ * the amounts and history only. Also the RFI / RFA the VO came from (origin, migration 0029).
  */
 export function useVoContract(voId: string) {
   const { data, loading, reload } = useCachedQuery<VoContractData>(
     `vo:${voId}:contract`,
     async (prev) => {
-      const [v, e, h, o, pc] = await Promise.all([
+      const [v, e, h, o, pc, og] = await Promise.all([
         voQuery().eq('id', voId).maybeSingle(),
         supabase.from('project_events').select('*').eq('variation_order_id', voId).order('sent_at'),
         supabase
@@ -39,6 +41,7 @@ export function useVoContract(voId: string) {
           .order('id'),
         supabase.from('obligations').select('*').eq('variation_order_id', voId).order('due_at'),
         supabase.from('variation_payment_claims').select('event:project_events!event_id(*)').eq('variation_order_id', voId),
+        supabase.from('variation_orders').select('origin:project_events!vo_origin_event_fk(*)').eq('id', voId).maybeSingle(),
       ]);
       return {
         vo: v.error ? (prev?.vo ?? null) : v.data ? mapVoRow(v.data as never) : null,
@@ -51,6 +54,9 @@ export function useVoContract(voId: string) {
               .map((r) => r.event)
               .filter((x): x is ProjectEvent => !!x && !x.voided_at)
               .sort((a, b) => a.sent_at.localeCompare(b.sent_at)),
+        origin: og.error
+          ? (prev?.origin ?? null)
+          : ((og.data as unknown as { origin: ProjectEvent | null } | null)?.origin ?? null),
         failed: !!(v.error || h.error),
       };
     },
@@ -62,6 +68,7 @@ export function useVoContract(voId: string) {
   const history = data?.history ?? EMPTY_HISTORY;
   const obligations = data?.obligations ?? EMPTY_OBLIGATIONS;
   const paymentClaims = data?.paymentClaims ?? EMPTY_EVENTS;
+  const origin = data?.origin ?? null;
   const failed = data?.failed ?? false;
 
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -82,5 +89,5 @@ export function useVoContract(voId: string) {
     };
   }, [voId, reload]);
 
-  return { vo, events, history, obligations, paymentClaims, loading, failed, reload };
+  return { vo, events, history, obligations, paymentClaims, origin, loading, failed, reload };
 }

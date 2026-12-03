@@ -1,8 +1,8 @@
+// A VO's card in the project's Items list (components/items/ItemsPanel).
 import { stepState, VO_STEP_LABEL, VO_STEPS, type StepState, type VoContractStatus, type VoStep } from '@shared/contracts/variations.ts';
-import { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, SectionList, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { formatSentAt, progressText, stepCompleted, VO_BUCKETS, voBucket, voCode, type VariationOrder, type VoBucket } from '@/lib/variation-orders';
+import { formatSentAt, progressText, stepCompleted, voCode, type VariationOrder, type VoBucket } from '@/lib/variation-orders';
 import { useTheme } from '@/theme/use-theme';
 
 import { VoIcon } from './icons';
@@ -46,7 +46,7 @@ function StepsBar({ steps }: { steps: StepCell[] }) {
 const OFF_LINE: Partial<Record<VoContractStatus, string>> = { disputed: 'Disputed', rejected: 'Rejected', withdrawn: 'Withdrawn' };
 
 /** Opens the VO's message thread; an accent dot and "New" when someone else has posted since you last read it. */
-function ThreadsButton({ unread, onPress }: { unread: boolean; onPress: () => void }) {
+export function ThreadsButton({ unread, onPress }: { unread: boolean; onPress: () => void }) {
   const theme = useTheme();
   return (
     <Pressable
@@ -77,7 +77,7 @@ function ThreadsButton({ unread, onPress }: { unread: boolean; onPress: () => vo
 
 type RowProps = { vo: VariationOrder; bucket: VoBucket; unread: boolean; onPress: () => void; onOpenThread: () => void };
 
-function VoRow({ vo, bucket, unread, onPress, onOpenThread }: RowProps) {
+export function VoRow({ vo, bucket, unread, onPress, onOpenThread }: RowProps) {
   const progress = progressText(vo);
   const sender = vo.sentByName ?? 'Former member';
   const steps = requiredSteps(vo);
@@ -121,85 +121,5 @@ function VoRow({ vo, bucket, unread, onPress, onOpenThread }: RowProps) {
         <ThreadsButton unread={unread} onPress={onOpenThread} />
       </View>
     </Pressable>
-  );
-}
-
-type Props = {
-  variationOrders: VariationOrder[];
-  me: string | undefined;
-  loading: boolean;
-  failed: boolean;
-  reload: () => Promise<void>;
-  onOpen: (vo: VariationOrder) => void;
-  onOpenThread: (vo: VariationOrder) => void;
-  /** VO ids with messages this person hasn't read. */
-  unread: Set<string>;
-};
-
-/** Every VO, grouped by status. */
-export function VoListView({ variationOrders, me, loading, failed, reload, onOpen, onOpenThread, unread }: Props) {
-  const theme = useTheme();
-  const [refreshing, setRefreshing] = useState(false);
-
-  const sections = useMemo(
-    () =>
-      VO_BUCKETS.map(({ bucket, label }) => ({
-        bucket,
-        label,
-        data: variationOrders.filter((vo) => voBucket(vo, me) === bucket),
-      })),
-    [variationOrders, me],
-  );
-
-  const refresh = async () => {
-    setRefreshing(true);
-    await reload();
-    setRefreshing(false);
-  };
-
-  if (loading && variationOrders.length === 0) return <ActivityIndicator color={theme.accent} className="mt-8" />;
-
-  return (
-    <SectionList
-      sections={sections}
-      keyExtractor={(vo) => vo.id}
-      refreshing={refreshing}
-      onRefresh={refresh}
-      stickySectionHeadersEnabled={false}
-      contentContainerClassName="px-6 pb-28 pt-2"
-      ItemSeparatorComponent={() => <View className="h-3" />}
-      ListHeaderComponent={
-        failed ? (
-          <Text accessibilityRole="alert" className="pt-2 font-manrope text-sm text-red-700 dark:text-red-400">
-            Error: Could not load variation orders. Pull down to try again.
-          </Text>
-        ) : undefined
-      }
-      renderSectionHeader={({ section }) => (
-        <View className="flex-row items-center gap-2 pb-2 pt-5">
-          <Text accessibilityRole="header" className="font-manrope-semibold text-sm text-text-secondary dark:text-text-secondary-dark">
-            {section.label}
-          </Text>
-          <Text className="font-manrope-semibold text-sm text-text-secondary dark:text-text-secondary-dark">· {section.data.length}</Text>
-        </View>
-      )}
-      renderSectionFooter={({ section }) =>
-        section.data.length === 0 ? (
-          <Text className="font-manrope text-sm text-text-secondary dark:text-text-secondary-dark">
-            {section.bucket === 'yours' ? 'Nothing is waiting on you.' : 'None.'}
-          </Text>
-        ) : null
-      }
-      extraData={unread}
-      renderItem={({ item, section }) => (
-        <VoRow
-          vo={item}
-          bucket={section.bucket}
-          unread={unread.has(item.id)}
-          onPress={() => onOpen(item)}
-          onOpenThread={() => onOpenThread(item)}
-        />
-      )}
-    />
   );
 }

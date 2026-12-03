@@ -38,6 +38,8 @@ export type VoContract = {
   instructingParty: Party | null;
   instructionEventId: string | null;
   instructionReference: string | null;
+  /** The RFI / RFA (or its response) the VO came from (migration 0029). */
+  originEventId: string | null;
   claimed: number | null;
   assessed: number | null;
   agreed: number | null;
@@ -132,7 +134,7 @@ export const voCode = (vo: Pick<VariationOrder, 'number'>) => `VO-${vo.number}`;
 // ---------------------------------------------------------------------
 
 export const VO_SELECT = `id, project_id, number, name, location, requested_by, description, sent_at, sent_by, steps,
-  contract_status, contract_status_at, source, instructing_party, instruction_event_id, instruction_reference,
+  contract_status, contract_status_at, source, instructing_party, instruction_event_id, instruction_reference, origin_event_id,
   claimed_amount, assessed_amount, agreed_amount, is_omission, time_impact_days_claimed, time_impact_days_agreed, eot_event_id,
   sender:profiles!sent_by(display_name),
   variation_order_step_approvers(step, user_id, approved_at, created_at, profile:profiles!user_id(display_name)),
@@ -156,6 +158,7 @@ type VoRow = {
   instructing_party: Party | null;
   instruction_event_id: string | null;
   instruction_reference: string | null;
+  origin_event_id: string | null;
   claimed_amount: number | string | null;
   assessed_amount: number | string | null;
   agreed_amount: number | string | null;
@@ -208,6 +211,7 @@ export function mapVoRow(row: VoRow): VariationOrder {
       instructingParty: row.instructing_party,
       instructionEventId: row.instruction_event_id,
       instructionReference: row.instruction_reference,
+      originEventId: row.origin_event_id,
       claimed: num(row.claimed_amount),
       assessed: num(row.assessed_amount),
       agreed: num(row.agreed_amount),

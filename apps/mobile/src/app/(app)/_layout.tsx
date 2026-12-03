@@ -2,7 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { router, Stack } from 'expo-router';
 import { useEffect, useRef } from 'react';
 
-import { obligationNotificationData, registerForPushNotifications, voNotificationData, watchPushToken } from '@/lib/push';
+import { obligationNotificationData, registerForPushNotifications, requestNotificationData, voNotificationData, watchPushToken } from '@/lib/push';
 import { useAuth } from '@/providers/AuthProvider';
 
 // Show VO notifications as banners even while the app is open.
@@ -40,6 +40,13 @@ function usePushNotifications() {
     if (reminder) {
       // A deadline reminder: open that deadline.
       router.push({ pathname: '/project/[id]/deadlines/[obligationId]', params: { id: reminder.projectId, obligationId: reminder.obligationId } });
+      return;
+    }
+
+    const request = requestNotificationData(lastResponse);
+    if (request) {
+      // An RFI / RFA: open it over its project.
+      router.push({ pathname: '/project/[id]', params: { id: request.projectId, request: request.requestId } });
       return;
     }
 

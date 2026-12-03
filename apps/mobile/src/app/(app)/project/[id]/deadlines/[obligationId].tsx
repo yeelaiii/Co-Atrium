@@ -1,3 +1,4 @@
+import { isVoOriginEvent } from '@shared/contracts/variations.ts';
 import { formatDate, toSgt } from '@shared/deadlines/calendar.ts';
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -8,6 +9,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackLink, cardClass, Disclaimer, ErrorText, inputClass, Label, PrimaryButton, SecondaryButton, StatusPill } from '@/components/deadlines/ui';
 import { useContract } from '@/hooks/use-contract';
 import { useObligations } from '@/hooks/use-obligations';
+import { useRequests } from '@/hooks/use-requests';
+import { requestCode } from '@/lib/requests';
 import { deadlineErrorMessage, eventLabel, ORIGIN_LABEL, PARTY_LABEL, type Obligation, type ProjectEvent } from '@/lib/deadlines';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/theme/use-theme';
@@ -55,6 +58,9 @@ export default function ObligationDetail() {
   const trigger = o?.trigger_event_id ? data.eventsById.get(o.trigger_event_id) ?? null : null;
   const closedBy = o?.closed_by_event_id ? data.eventsById.get(o.closed_by_event_id) ?? null : null;
   const rule = o ? contract.rules.find((r) => r.id === o.rule_id) : undefined;
+  const { requests } = useRequests(id);
+  // An RFI / RFA record (migration 0030) is answered on its own screen, not by logging an event.
+  const request = trigger ? (requests.find((r) => r.submittedEventId === trigger.id) ?? null) : null;
 
   // Opening the deadline reads its reminders.
   useEffect(() => {
@@ -90,6 +96,8 @@ export default function ObligationDetail() {
     else Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   };
   const responseType = rule?.closed_by_event_types[0];
+  // An RFI / RFA whose answer changes the scope starts a VO (the response if there is one).
+  const raiseFrom = [closedBy, trigger].find((e) => !!e && !e.variation_order_id && !e.voided_at && isVoOriginEvent(e.event_type)) ?? null;
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 bg-background dark:bg-background-dark" style={{ paddingTop: insets.top }}>
@@ -127,6 +135,18 @@ export default function ObligationDetail() {
             />
           </View>
         )}
+        {raiseFrom && contract.isStaff && (
+          <View className="mt-3 gap-2">
+            <SecondaryButton
+              icon="plus"
+              label={`Raise a VO from ${raiseFrom.reference ?? eventLabel(raiseFrom.event_type).toLowerCase()}`}
+              onPress={() => router.push({ pathname: '/project/[id]/new', params: { id, type: 'vo', event: raiseFrom.id } })}
+            />
+            <Text className="font-manrope text-xs text-text-secondary dark:text-text-secondary-dark">
+              Use this if the answer changes the scope. The VO starts as identified until the instruction is logged.
+            </Text>
+          </View>
+        )}
 
         {o.status === 'suggested' && (
           <View className="mt-5 gap-3">
@@ -139,7 +159,12 @@ export default function ObligationDetail() {
 
         {open && contract.isStaff && (
           <View className="mt-5 gap-3">
-            {responseType && trigger && (
+            {request ? (
+              <PrimaryButton
+                label={`Open ${requestCode(request)}`}
+                onPress={() => router.push({ pathname: '/project/[id]/request/[requestId]', params: { id, requestId: request.id } })}
+              />
+            ) : responseType && trigger && (
               <PrimaryButton
                 label={`Log ${eventLabel(responseType).toLowerCase()}`}
                 onPress={() => router.push({ pathname: '/project/[id]/deadlines/log-event', params: { id, type: responseType, related: trigger.id } })}
