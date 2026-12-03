@@ -46,7 +46,7 @@ function usePushNotifications() {
     const data = voNotificationData(lastResponse);
     if (!data) return;
     if (data.type === 'vo_approval_request' || data.type === 'vo_shared') {
-      // Asked to approve, or included: open triage on that VO, photo first (with Approve if asked).
+      // Asked to approve, or included: open that VO, photo first (with Approve if asked), over its project.
       router.push({ pathname: '/project/[id]', params: { id: data.projectId, vo: data.variationOrderId } });
     } else {
       // Someone approved your VO: the approval log line is in the thread.

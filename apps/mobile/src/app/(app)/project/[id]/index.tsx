@@ -1,11 +1,11 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DeadlinesPanel } from '@/components/deadlines/DeadlinesPanel';
-import { DetailsPanel } from '@/components/project/DetailsPanel';
 import { MembersPanel } from '@/components/project/MembersPanel';
+import { ProjectSummary } from '@/components/project/ProjectSummary';
 import { VariationOrdersPanel } from '@/components/vo/VariationOrdersPanel';
 import { useMyRole } from '@/hooks/use-my-role';
 import { useProject } from '@/hooks/use-project';
@@ -15,7 +15,6 @@ import { supabase } from '@/lib/supabase';
 const TABS = [
   { key: 'vos', label: 'VOs', a11y: 'Variation orders' },
   { key: 'deadlines', label: 'Deadlines', a11y: 'Deadlines' },
-  { key: 'details', label: 'Details', a11y: 'Details' },
   { key: 'members', label: 'Members', a11y: 'Members' },
 ] as const;
 type TabKey = (typeof TABS)[number]['key'];
@@ -23,41 +22,51 @@ type TabKey = (typeof TABS)[number]['key'];
 const isTab = (value: string | undefined): value is TabKey => TABS.some((t) => t.key === value);
 
 export default function ProjectScreen() {
-  // `vo` opens the variation orders tab on that VO (used by push notifications).
+  // `vo` opens that VO on top of the variation orders tab (push notifications, a newly sent VO).
   const { id, tab: initialTab, vo } = useLocalSearchParams<{ id: string; tab?: string; vo?: string }>();
   const insets = useSafeAreaInsets();
-  const { project, loading, failed, reload } = useProject(id);
+  const { project, failed } = useProject(id);
   const variationOrders = useVariationOrders(id);
   const { canWrite } = useMyRole(id);
   const [tab, setTab] = useState<TabKey>(isTab(initialTab) ? initialTab : 'vos');
   const awaiting = variationOrders.awaitingMe;
   const overdue = useOverdueCount(id);
 
-  // A notification for a VO arrived while this project was already open: show the VOs tab.
+  // A notification for another VO can arrive while this project is already open: back on the VOs tab.
   const [seenVo, setSeenVo] = useState(vo);
   if (vo !== seenVo) {
     setSeenVo(vo);
     if (vo) setTab('vos');
   }
+  useEffect(() => {
+    if (!vo) return;
+    router.push({ pathname: '/project/[id]/vo/view/[voId]', params: { id, voId: vo } });
+  }, [id, vo]);
 
   return (
     <View className="flex-1 bg-background dark:bg-background-dark" style={{ paddingTop: insets.top }}>
-      <View className="gap-2 px-6 pt-4">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          onPress={() => router.back()}
-          hitSlop={8}
-          className="min-h-11 justify-center self-start active:opacity-70">
-          <Text className="font-manrope-semibold text-base text-accent dark:text-accent-dark">‹ Back</Text>
-        </Pressable>
-
-        <Text
-          accessibilityRole="header"
-          numberOfLines={2}
-          className="font-manrope-bold text-2xl text-text-primary dark:text-text-primary-dark">
-          {project?.name ?? ' '}
-        </Text>
+      <View className="gap-2 px-6 pt-2">
+        {/* Back on the left, project name centred in the same row; equal side slots keep the title truly centred. */}
+        <View className="min-h-11 flex-row items-center">
+          <View className="w-16">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Back"
+              onPress={() => router.back()}
+              hitSlop={8}
+              className="min-h-11 justify-center self-start active:opacity-70">
+              <Text className="font-manrope-semibold text-base text-accent dark:text-accent-dark">‹ Back</Text>
+            </Pressable>
+          </View>
+          <Text
+            accessibilityRole="header"
+            numberOfLines={1}
+            className="flex-1 text-center font-manrope-bold text-lg text-text-primary dark:text-text-primary-dark">
+            {project?.name ?? ' '}
+          </Text>
+          <View className="w-16" />
+        </View>
+        <ProjectSummary project={project} failed={failed} />
       </View>
 
       <View accessibilityRole="tablist" className="mt-2 flex-row border-b border-border px-6 dark:border-border-dark">
@@ -97,11 +106,9 @@ export default function ProjectScreen() {
       </View>
 
       {tab === 'vos' ? (
-        <VariationOrdersPanel projectId={id} data={variationOrders} canCreate={canWrite} focusVoId={vo} />
+        <VariationOrdersPanel projectId={id} data={variationOrders} canCreate={canWrite} />
       ) : tab === 'deadlines' ? (
         <DeadlinesPanel projectId={id} />
-      ) : tab === 'details' ? (
-        <DetailsPanel project={project} loading={loading} failed={failed} reload={reload} />
       ) : (
         <MembersPanel projectId={id} />
       )}

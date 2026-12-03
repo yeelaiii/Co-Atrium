@@ -297,9 +297,6 @@ export default function VoContractScreen() {
         </>
       )}
 
-      <View className="mt-5">
-        <SecondaryButton icon="thread" label="Open thread" onPress={() => router.push({ pathname: '/project/[id]/vo/[voId]', params: { id, voId } })} />
-      </View>
       <Disclaimer />
     </ScrollView>
   );

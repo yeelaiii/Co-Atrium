@@ -184,8 +184,10 @@ export default function NewVariationOrder() {
       }
       // Site instructions log a project event; events are not on Realtime.
       invalidateQueries(`project:${id}:obligations`);
+      // So the new VO is in the list when it opens, without waiting for Realtime.
+      invalidateQueries(`project:${id}:vos`);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      // Back to the project with the new VO in front.
+      // Back to the project, then open the new VO.
       router.dismissTo({ pathname: '/project/[id]', params: { id, vo: data as string } });
     } catch (e) {
       setError(voErrorMessage(e));

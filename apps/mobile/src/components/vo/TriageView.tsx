@@ -6,12 +6,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { voBucket, voCode, formatSentAt, type VariationOrder } from '@/lib/variation-orders';
 import { useTheme } from '@/theme/use-theme';
 
-import { IncludedList } from './ApproverList';
 import { ContractStatusPill } from './ContractStatusPill';
 import { NoPhoto, PhotoViewer, VoPhoto } from './VoPhoto';
 import { StatusBadge } from './StatusBadge';
 import { StepAction } from './StepAction';
-import { VoProgress } from './VoProgress';
+import { VoSharingAndContract } from './VoSharingAndContract';
 import { VoIcon } from './icons';
 
 function Field({ label, value }: { label: string; value: string | null }) {
@@ -129,11 +128,7 @@ function TriageCard({ vo, me, width, onChanged, refreshing, onRefresh }: {
         </Text>
       </View>
 
-      <View className="gap-4 rounded-card border border-border bg-surface p-4 dark:border-border-dark dark:bg-surface-dark">
-        <Text className="font-manrope-semibold text-xs text-text-secondary dark:text-text-secondary-dark">Progress</Text>
-        <VoProgress vo={vo} me={me} />
-        <IncludedList vo={vo} me={me} />
-      </View>
+      <VoSharingAndContract vo={vo} me={me} onChanged={onChanged} />
 
       <StepAction vo={vo} me={me} onDone={onChanged} />
 
@@ -162,6 +157,8 @@ export function TriageView({ variationOrders, me, initialVoId, loading, failed, 
   const [refreshing, setRefreshing] = useState(false);
   // Follow the VO being looked at, not its position: approving a step can move it to another bucket.
   const currentId = useRef<string | undefined>(initialVoId);
+  // Until the VO we were opened on shows up (a just-sent VO can arrive a moment later), keep waiting for it.
+  const anchored = useRef(!initialVoId);
 
   const refresh = async () => {
     setRefreshing(true);
@@ -172,8 +169,9 @@ export function TriageView({ variationOrders, me, initialVoId, loading, failed, 
   useEffect(() => {
     if (!width || variationOrders.length === 0) return;
     const found = variationOrders.findIndex((vo) => vo.id === currentId.current);
+    if (found >= 0) anchored.current = true;
     const next = found >= 0 ? found : Math.min(index, variationOrders.length - 1);
-    currentId.current = variationOrders[next].id;
+    if (anchored.current) currentId.current = variationOrders[next].id;
     if (next !== index) setIndex(next);
     listRef.current?.scrollToOffset({ offset: next * width, animated: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only re-anchor when the data or size changes
@@ -181,6 +179,7 @@ export function TriageView({ variationOrders, me, initialVoId, loading, failed, 
 
   const goTo = (i: number) => {
     const clamped = Math.max(0, Math.min(variationOrders.length - 1, i));
+    anchored.current = true;
     currentId.current = variationOrders[clamped]?.id;
     setIndex(clamped);
     listRef.current?.scrollToOffset({ offset: clamped * width, animated: true });
@@ -200,7 +199,7 @@ export function TriageView({ variationOrders, me, initialVoId, loading, failed, 
           {failed ? 'Could not load variation orders' : 'No variation orders yet'}
         </Text>
         <Text className="text-center font-manrope text-sm text-text-secondary dark:text-text-secondary-dark">
-          {failed ? 'Pull down to try again.' : 'Variation orders sent in this project will appear here, one at a time.'}
+          {failed ? 'Pull down to try again.' : 'Variation orders sent in this project will appear here.'}
         </Text>
       </ScrollView>
     );
@@ -223,6 +222,7 @@ export function TriageView({ variationOrders, me, initialVoId, loading, failed, 
           getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
           onMomentumScrollEnd={(e) => {
             const i = Math.round(e.nativeEvent.contentOffset.x / width);
+            anchored.current = true;
             currentId.current = variationOrders[i]?.id;
             setIndex(i);
           }}
